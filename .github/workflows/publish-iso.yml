@@ -1,0 +1,96 @@
+---
+name: Publish ISOs to a public release
+
+# GitHub build artifacts expire and need a GitHub login, and release files are capped at 2 GB.
+# This job copies the newest ISOs into a public release, split into 1.9 GB parts plus a
+# full-file checksum. Rejoin on Windows:  copy /b plug-os.iso.part-* plug-os.iso
+# Rejoin on Linux/macOS:                  cat plug-os.iso.part-* > plug-os.iso
+
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: "Run ID of a successful 'Build live installer ISO' run (blank = newest)"
+        required: false
+  workflow_run:
+    workflows: ["Build live installer ISO"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-iso.yml'
+
+concurrency:
+  group: publish-iso
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find the ISO run
+        id: run
+        run: |
+          set -euo pipefail
+          RUN="${{ github.event.workflow_run.id || inputs.run-id }}"
+          if [[ -z "$RUN" ]]; then
+            RUN=$(gh run list --workflow build-iso.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          echo "Using ISO run $RUN"
+          echo "id=$RUN" >> "$GITHUB_OUTPUT"
+
+      - name: Use the big disk
+        run: |
+          sudo mkdir -p /mnt/dist && sudo chown "$(id -u):$(id -g)" /mnt/dist
+          df -h /mnt
+
+      - name: Download ISOs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-iso"
+          path: /mnt/dist
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Split into parts
+        run: |
+          set -euxo pipefail
+          cd /mnt/dist
+          mkdir -p release
+          for iso in */*.iso; do
+            name=$(basename "$iso")
+            sha256sum "$iso" | awk -v n="$name" '{print $1"  "n}' > "release/$name.sha256"
+            split -b 1900M -d -a 2 "$iso" "release/$name.part-"
+            rm -f "$iso"
+          done
+          ls -lh release
+
+      - name: Create release
+        run: |
+          set -euxo pipefail
+          TAG="iso-$(date -u +%Y%m%d-%H%M)"
+          cat > notes.md <<'NOTES'
+          Plug OS live installer ISOs.
+
+          - **plug-os.iso** for most PCs (Intel/AMD graphics)
+          - **plug-os-nvidia.iso** for NVIDIA graphics
+
+          Each ISO is split into parts because GitHub limits release files to 2 GB.
+          Download every part for your ISO, then rejoin them in the same folder:
+
+          - Windows (Command Prompt): `copy /b plug-os.iso.part-* plug-os.iso`
+          - Linux/macOS: `cat plug-os.iso.part-* > plug-os.iso`
+
+          Check the result against the `.sha256` file, then write the ISO to a USB stick with Fedora Media Writer or balenaEtcher.
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" --title "Plug OS ISO $(date -u +%Y-%m-%d)" --notes-file notes.md --latest
+          gh release upload "$TAG" /mnt/dist/release/*

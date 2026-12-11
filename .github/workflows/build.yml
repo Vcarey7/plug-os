@@ -17,6 +17,7 @@ on:
       - 'live/**'
       - '.github/workflows/build-disk.yml'
       - '.github/workflows/build-iso.yml'
+      - '.github/workflows/publish-iso.yml'
   workflow_dispatch:
 
 env:
