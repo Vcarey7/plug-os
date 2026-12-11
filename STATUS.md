@@ -5,8 +5,9 @@
 - [x] Rebrand: OS name, logo, Living Gold wallpaper, Breeze Dark + gold accent, lock screen wallpaper
 - [x] GitHub Actions builds the image on every push and daily; installer ISO builds after each pushed image build
 - [x] First image build passes and is published to ghcr.io/vcarey7/plug-os (public)
-- [ ] Live installer ISO builds (Titanoboa) for plug-os and plug-os-nvidia
+- [x] Live installer ISO builds (Titanoboa) for plug-os (8.6 GB) and plug-os-nvidia (9.2 GB)
 - [ ] Install the ISO in a VM or spare PC; confirm `bootc upgrade` and `bootc rollback`
+- [ ] Host ISOs permanently (GitHub artifacts expire after 14 days and need a GitHub login; Release assets cap at 2 GB) — e.g. Cloudflare R2 via the S3 upload path
 - [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
 - [ ] Login screen (SDDM) Plug wallpaper — added, verify on install
 - [ ] Boot splash (Plymouth) in Plug style
@@ -50,3 +51,4 @@
 - 2026-12-11 — Image build #2 passed for plug-os and plug-os-nvidia. Moved installer ISOs to Titanoboa (live session + Anaconda). VM disk (qcow2) stays on bootc-image-builder.
 - 2026-12-11 — First Plug OS live ISO produced by Titanoboa (Plug-OS-Live.iso, ~8.6 GB); upload step failed on a missing output folder (fixed). NVIDIA live build: nouveau check made a warning.
 - 2026-12-11 — Both live ISOs built (plug-os, plug-os-nvidia) but Titanoboa writes the ISO under its own action folder, so the upload was empty. Fixed by collecting from the action's iso-dest output, with size/checksum checks.
+- 2026-12-11 — Phase 1 milestone: both live ISOs uploaded as Actions artifacts (run 48776964585). VM disk (qcow2, 5.7 GB) also builds. Next: install test on real hardware or a VM with KVM.
