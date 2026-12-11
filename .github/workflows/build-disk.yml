@@ -20,13 +20,19 @@ on:
     workflows: ["Build container image"]
     types: [completed]
     branches: [main]
+  # Rebuild disks right away when only the disk settings change
+  push:
+    branches:
+      - main
+    paths:
+      - 'disk_config/**'
+      - '.github/workflows/build-disk.yml'
   pull_request:
     branches:
       - main
     paths:
-      - './disk_config/disk.toml'
-      - './disk_config/iso.toml'
-      - './.github/workflows/build-disk.yml'
+      - 'disk_config/**'
+      - '.github/workflows/build-disk.yml'
 
 env:
   IMAGE_NAME: ${{ github.event.repository.name }} # output of build.yml, keep in sync
@@ -40,13 +46,22 @@ concurrency:
 
 jobs:
   build:
-    name: Build disk images
+    name: Build ${{ matrix.image }} ${{ matrix.disk-type }}
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-    runs-on: ${{ inputs.platform == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    runs-on: ${{ inputs.platform == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
-        disk-type: ["qcow2", "anaconda-iso"]
+        include:
+          - image: plug-os
+            disk-type: qcow2
+            config: ./disk_config/disk.toml
+          - image: plug-os
+            disk-type: anaconda-iso
+            config: ./disk_config/iso.toml
+          - image: plug-os-nvidia
+            disk-type: anaconda-iso
+            config: ./disk_config/iso-nvidia.toml
     permissions:
       contents: read
       packages: read
@@ -77,8 +92,6 @@ jobs:
       - name: Maximize build space
         if: inputs.platform != 'arm64'
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-        with:
-          remove-codeql: true
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -88,21 +101,35 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin || true
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin || true
 
-      - name: Build disk images
+      - name: Build disk image
         id: build
-        uses: osbuild/bootc-image-builder-action@8661cd3832544ad68c12dcde8681b13ab0f56a8d # main
-        with:
-          builder-image: ${{ env.BIB_IMAGE }}
-          config-file: ${{ matrix.disk-type == 'anaconda-iso' && './disk_config/iso.toml' || './disk_config/disk.toml' }}
-          image: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}
-          chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
-          types: ${{ matrix.disk-type }}
-          additional-args: --use-librepo=True
+        run: |
+          set -euxo pipefail
+          IMAGE="${IMAGE_REGISTRY}/${{ matrix.image }}:${DEFAULT_TAG}"
+          # Ubuntu runners restrict user namespaces via AppArmor, which breaks osbuild's mounts
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo podman pull "$IMAGE"
+          mkdir -p output
+          sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=type:unconfined_t \
+            --security-opt apparmor=unconfined \
+            -v "$PWD/output:/output" \
+            -v "$PWD/${{ matrix.config }}:/config.toml:ro" \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            "$BIB_IMAGE" \
+            --type "${{ matrix.disk-type }}" \
+            --rootfs btrfs \
+            --use-librepo=True \
+            "$IMAGE"
+          sudo chown -R "$USER_UID:$USER_GID" output
+          ls -laR output
+          echo "output-directory=$PWD/output" >> "$GITHUB_OUTPUT"
 
       - name: Upload disk images and Checksum to Job Artifacts
         if: inputs.upload-to-s3 != true && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: ${{ matrix.image }}-${{ matrix.disk-type }}
           path: ${{ steps.build.outputs.output-directory }}
           if-no-files-found: error
           retention-days: 0

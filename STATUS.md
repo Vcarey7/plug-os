@@ -4,11 +4,12 @@
 - [x] Start from the Universal Blue image template on the Bazzite base (Fedora Atomic + KDE)
 - [x] Rebrand: OS name, logo, Living Gold wallpaper, Breeze Dark + gold accent, lock screen wallpaper
 - [x] GitHub Actions builds the image on every push and daily; installer ISO builds after each pushed image build
-- [ ] First image build passes and is published to ghcr.io/vcarey7/plug-os
+- [x] First image build passes and is published to ghcr.io/vcarey7/plug-os (public)
 - [ ] First installer ISO builds; install it in a VM; confirm `bootc upgrade` and `bootc rollback`
 - [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
-- [ ] Boot splash (Plymouth) and login screen (SDDM) in Plug style
-- [ ] NVIDIA image variant (`plug-os-nvidia` on bazzite-nvidia-open)
+- [ ] Login screen (SDDM) Plug wallpaper — added, verify on install
+- [ ] Boot splash (Plymouth) in Plug style
+- [ ] NVIDIA image variant (`plug-os-nvidia` on bazzite-nvidia-open) — CI matrix added, first build pending
 
 ## Phase 2 — The Plug desktop
 - [ ] Plasma layout: top bar + centred floating dock, Plug global theme package
@@ -39,7 +40,8 @@
 - [ ] Website + download page; public beta
 
 ## Blockers
-- None yet.
+- Disk build #1 failed: template `disk.toml` uses `customizations.filesystem` (unsupported by current bootc-image-builder for qcow2) and osbuild mounts were blocked on the ubuntu-26.04 runner. Fix pushed: plain podman call with AppArmor unconfined on ubuntu-24.04, btrfs rootfs, filesystem customization removed.
 
 ## Log
 - 2026-12-11 — Phase 1 scaffold: repo created from the Universal Blue template, Bazzite base, Plug branding, wallpaper, logo, CI for image + ISO.
+- 2026-12-11 — Image build #1 passed (≈25 min) and published to ghcr.io/vcarey7/plug-os. Disk build #1 failed; fixes pushed. Added NVIDIA variant, SDDM wallpaper, unique artifact names.

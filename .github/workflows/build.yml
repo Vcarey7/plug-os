@@ -11,6 +11,10 @@ on:
       - main
     paths-ignore:
       - '**/README.md'
+      - '**.md'
+      - 'docs/**'
+      - 'disk_config/**'
+      - '.github/workflows/build-disk.yml'
   workflow_dispatch:
 
 env:
@@ -22,8 +26,16 @@ concurrency:
 
 jobs:
   build_push:
-    name: Build and push image
+    name: Build and push ${{ matrix.image }}
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: plug-os
+            base: ghcr.io/ublue-os/bazzite:stable
+          - image: plug-os-nvidia
+            base: ghcr.io/ublue-os/bazzite-nvidia-open:stable
 
     permissions:
       contents: read
@@ -53,7 +65,7 @@ jobs:
       - name: Image Name
         id: image-name
         run: |
-          IMAGE_NAME=$(just image_name)
+          IMAGE_NAME=${{ matrix.image }}
 
           echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_ENV
 
@@ -73,6 +85,8 @@ jobs:
       # This actually builds the container image
       - name: Build Image
         id: build-image
+        env:
+          BASE_IMAGE: ${{ matrix.base }}
         run: |
           just build \
             ${IMAGE_NAME} \
