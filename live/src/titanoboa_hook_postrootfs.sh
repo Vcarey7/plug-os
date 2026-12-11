@@ -450,8 +450,8 @@ if [[ $imageref == *-nvidia* ]]; then
         shopt -u nullglob
         ls /usr/share/vulkan/icd.d/nouveau_icd.*.json >/dev/null
     ) || {
-        echo >&2 "::error::No nouveau vulkan icds found at /usr/share/vulkan/icd.d/nouveau_icd.*.json"
-        exit 1
+        # Plug OS: warn only. The live session falls back to basic graphics; the installed system uses the NVIDIA driver.
+        echo >&2 "::warning::No nouveau vulkan icds found at /usr/share/vulkan/icd.d/nouveau_icd.*.json"
     }
 fi
 

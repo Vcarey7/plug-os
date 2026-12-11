@@ -48,3 +48,4 @@
 - 2026-12-11 — Phase 1 scaffold: repo created from the Universal Blue template, Bazzite base, Plug branding, wallpaper, logo, CI for image + ISO.
 - 2026-12-11 — Image build #1 passed (≈25 min) and published to ghcr.io/vcarey7/plug-os. Disk build #1 failed; fixes pushed. Added NVIDIA variant, SDDM wallpaper, unique artifact names.
 - 2026-12-11 — Image build #2 passed for plug-os and plug-os-nvidia. Moved installer ISOs to Titanoboa (live session + Anaconda). VM disk (qcow2) stays on bootc-image-builder.
+- 2026-12-11 — First Plug OS live ISO produced by Titanoboa (Plug-OS-Live.iso, ~8.6 GB); upload step failed on a missing output folder (fixed). NVIDIA live build: nouveau check made a warning.

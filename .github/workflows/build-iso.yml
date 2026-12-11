@@ -62,6 +62,9 @@ jobs:
           sudo podman rmi "${IMAGE_REF}:latest" || true
           df -h /mnt
 
+      - name: Prepare output folder
+        run: mkdir -p "${{ github.workspace }}/output"
+
       - name: Build ISO with Titanoboa
         id: iso
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
