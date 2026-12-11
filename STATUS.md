@@ -49,3 +49,4 @@
 - 2026-12-11 — Image build #1 passed (≈25 min) and published to ghcr.io/vcarey7/plug-os. Disk build #1 failed; fixes pushed. Added NVIDIA variant, SDDM wallpaper, unique artifact names.
 - 2026-12-11 — Image build #2 passed for plug-os and plug-os-nvidia. Moved installer ISOs to Titanoboa (live session + Anaconda). VM disk (qcow2) stays on bootc-image-builder.
 - 2026-12-11 — First Plug OS live ISO produced by Titanoboa (Plug-OS-Live.iso, ~8.6 GB); upload step failed on a missing output folder (fixed). NVIDIA live build: nouveau check made a warning.
+- 2026-12-11 — Both live ISOs built (plug-os, plug-os-nvidia) but Titanoboa writes the ISO under its own action folder, so the upload was empty. Fixed by collecting from the action's iso-dest output, with size/checksum checks.

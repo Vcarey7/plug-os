@@ -72,11 +72,19 @@ jobs:
           image-ref: localhost/${{ matrix.image }}-live:latest
           iso-dest: ${{ github.workspace }}/output/${{ matrix.image }}.iso
 
-      - name: Checksum
+      - name: Collect ISO and checksum
+        shell: bash
         run: |
+          set -euxo pipefail
+          mkdir -p output
+          src="${{ steps.iso.outputs.iso-dest }}"
+          [[ -f "$src" ]] || { echo "::error::ISO not found at $src"; exit 1; }
+          [[ "$src" == "$PWD/output/${{ matrix.image }}.iso" ]] || mv "$src" "output/${{ matrix.image }}.iso"
           cd output
           sha256sum ${{ matrix.image }}.iso | tee ${{ matrix.image }}.iso-CHECKSUM
           ls -lh
+          size=$(stat -c %s ${{ matrix.image }}.iso)
+          (( size > 1000000000 )) || { echo "::error::ISO is suspiciously small ($size bytes)"; exit 1; }
 
       - name: Upload ISO
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
