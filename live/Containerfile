@@ -1,0 +1,10 @@
+# Plug OS live installer image (booted from the ISO: try Plug OS, then install it).
+# Built in CI with: podman build --cap-add sys_admin --security-opt label=disable --squash
+ARG BASE_IMAGE=ghcr.io/vcarey7/plug-os:latest
+FROM ${BASE_IMAGE}
+ARG PAYLOAD_REF=ghcr.io/vcarey7/plug-os
+ARG PAYLOAD_TAG=latest
+ENV PAYLOAD_REF=${PAYLOAD_REF} PAYLOAD_TAG=${PAYLOAD_TAG}
+COPY ./src /src
+RUN --mount=type=cache,target=/var/tmp/libdnf5,id=libdnf5 /src/build.sh
+RUN rm -fr /src

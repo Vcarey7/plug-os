@@ -1,5 +1,5 @@
 ---
-name: Build disk images
+name: Build VM disk image
 
 on:
   workflow_dispatch:
@@ -56,12 +56,7 @@ jobs:
           - image: plug-os
             disk-type: qcow2
             config: ./disk_config/disk.toml
-          - image: plug-os
-            disk-type: anaconda-iso
-            config: ./disk_config/iso.toml
-          - image: plug-os-nvidia
-            disk-type: anaconda-iso
-            config: ./disk_config/iso-nvidia.toml
+
     permissions:
       contents: read
       packages: read

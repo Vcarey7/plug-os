@@ -1,0 +1,85 @@
+---
+name: Build live installer ISO
+
+on:
+  workflow_dispatch:
+  # A fresh ISO after every successful image build from a push to main
+  workflow_run:
+    workflows: ["Build container image"]
+    types: [completed]
+    branches: [main]
+  # Rebuild right away when only the live installer changes
+  push:
+    branches: [main]
+    paths:
+      - 'live/**'
+      - '.github/workflows/build-iso.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    name: ISO for ${{ matrix.image }}
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [plug-os, plug-os-nvidia]
+    env:
+      IMAGE_REF: ghcr.io/vcarey7/${{ matrix.image }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Put container storage on the big disk
+        run: |
+          set -eux
+          df -h / /mnt || true
+          sudo mkdir -p /mnt/containers/storage /etc/containers
+          printf '[storage]\ndriver = "overlay"\nrunroot = "/run/containers/storage"\ngraphroot = "/mnt/containers/storage"\n' | sudo tee /etc/containers/storage.conf
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Build live image
+        run: |
+          set -eux
+          sudo podman pull "${IMAGE_REF}:latest"
+          sudo podman build \
+            --cap-add sys_admin --security-opt label=disable --security-opt apparmor=unconfined --squash \
+            --build-arg BASE_IMAGE="${IMAGE_REF}:latest" \
+            --build-arg PAYLOAD_REF="${IMAGE_REF}" \
+            --build-arg PAYLOAD_TAG=latest \
+            -t localhost/${{ matrix.image }}-live:latest \
+            live/
+          sudo podman rmi "${IMAGE_REF}:latest" || true
+          df -h /mnt
+
+      - name: Build ISO with Titanoboa
+        id: iso
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        with:
+          image-ref: localhost/${{ matrix.image }}-live:latest
+          iso-dest: ${{ github.workspace }}/output/${{ matrix.image }}.iso
+
+      - name: Checksum
+        run: |
+          cd output
+          sha256sum ${{ matrix.image }}.iso | tee ${{ matrix.image }}.iso-CHECKSUM
+          ls -lh
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.image }}-iso
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

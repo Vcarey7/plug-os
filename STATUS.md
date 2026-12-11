@@ -5,11 +5,12 @@
 - [x] Rebrand: OS name, logo, Living Gold wallpaper, Breeze Dark + gold accent, lock screen wallpaper
 - [x] GitHub Actions builds the image on every push and daily; installer ISO builds after each pushed image build
 - [x] First image build passes and is published to ghcr.io/vcarey7/plug-os (public)
-- [ ] First installer ISO builds; install it in a VM; confirm `bootc upgrade` and `bootc rollback`
+- [ ] Live installer ISO builds (Titanoboa) for plug-os and plug-os-nvidia
+- [ ] Install the ISO in a VM or spare PC; confirm `bootc upgrade` and `bootc rollback`
 - [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
 - [ ] Login screen (SDDM) Plug wallpaper — added, verify on install
 - [ ] Boot splash (Plymouth) in Plug style
-- [ ] NVIDIA image variant (`plug-os-nvidia` on bazzite-nvidia-open) — CI matrix added, first build pending
+- [x] NVIDIA image variant `plug-os-nvidia` builds and publishes
 
 ## Phase 2 — The Plug desktop
 - [ ] Plasma layout: top bar + centred floating dock, Plug global theme package
@@ -40,8 +41,10 @@
 - [ ] Website + download page; public beta
 
 ## Blockers
+- Disk build #2: anaconda-iso via bootc-image-builder cannot build installers for Bazzite-based images ("requested repository not found for distribution bazzite-45"). Switched ISOs to Titanoboa, Universal Blue's own live-ISO builder, with a `live/` layer adapted from its Bazzite example.
 - Disk build #1 failed: template `disk.toml` uses `customizations.filesystem` (unsupported by current bootc-image-builder for qcow2) and osbuild mounts were blocked on the ubuntu-26.04 runner. Fix pushed: plain podman call with AppArmor unconfined on ubuntu-24.04, btrfs rootfs, filesystem customization removed.
 
 ## Log
 - 2026-12-11 — Phase 1 scaffold: repo created from the Universal Blue template, Bazzite base, Plug branding, wallpaper, logo, CI for image + ISO.
 - 2026-12-11 — Image build #1 passed (≈25 min) and published to ghcr.io/vcarey7/plug-os. Disk build #1 failed; fixes pushed. Added NVIDIA variant, SDDM wallpaper, unique artifact names.
+- 2026-12-11 — Image build #2 passed for plug-os and plug-os-nvidia. Moved installer ISOs to Titanoboa (live session + Anaconda). VM disk (qcow2) stays on bootc-image-builder.

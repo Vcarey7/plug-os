@@ -14,7 +14,9 @@ on:
       - '**.md'
       - 'docs/**'
       - 'disk_config/**'
+      - 'live/**'
       - '.github/workflows/build-disk.yml'
+      - '.github/workflows/build-iso.yml'
   workflow_dispatch:
 
 env:

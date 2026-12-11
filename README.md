@@ -15,14 +15,14 @@ Plug OS is the sovereign desktop operating system from Digital Plug Co., under t
 
 ## Install
 
-1. Download the latest `install.iso` from the **Actions → Build disk images** run (or the Releases page once it exists).
+1. Download the latest ISO from **Actions → Build live installer ISO** (`plug-os-iso` for most PCs, `plug-os-nvidia-iso` for NVIDIA graphics).
 2. Write it to a USB stick with [Fedora Media Writer](https://fedoraproject.org/workstation/download) or balenaEtcher.
-3. Boot the PC from the USB stick and follow the installer.
+3. Boot the PC from the USB stick. You land in a live Plug OS session; click **Install Plug OS**.
 
 Already running Bazzite, Bluefin, Aurora or Fedora Atomic? Switch in place:
 
 ```bash
-sudo bootc switch ghcr.io/vcarey7/plug-os:latest
+sudo bootc switch ghcr.io/vcarey7/plug-os:latest   # NVIDIA: plug-os-nvidia
 systemctl reboot
 ```
 
@@ -33,9 +33,10 @@ systemctl reboot
 | `Containerfile` | Starts from `ghcr.io/ublue-os/bazzite:stable` and runs the build script |
 | `build_files/build.sh` | Branding, theme defaults, packages, services |
 | `system_files/` | Files copied into the OS (wallpapers, logo, Plasma first-login defaults) |
-| `disk_config/iso.toml` | Installer ISO settings |
+| `live/` | Live installer layer (Titanoboa + Anaconda), adapted from Universal Blue's Bazzite example |
 | `.github/workflows/build.yml` | Builds and publishes the image to `ghcr.io/vcarey7/plug-os` |
-| `.github/workflows/build-disk.yml` | Builds the installer ISO and a VM disk after each image build |
+| `.github/workflows/build-iso.yml` | Builds the live installer ISOs (standard + NVIDIA) after each image build |
+| `.github/workflows/build-disk.yml` | Builds a VM disk (qcow2) for testing |
 | `docs/prototype/` | The clickable desktop prototype of the full Plug OS experience |
 | `PLUGOS_PLAN.md` / `STATUS.md` | The plan and the build loop's progress tracker |
 
