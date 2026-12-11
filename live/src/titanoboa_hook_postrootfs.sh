@@ -278,7 +278,7 @@ EOF
         ublue-user-setup.service; do
         systemctl --global disable $s
     done
-)
+) || true  # Plug OS: units renamed or absent in newer Bazzite must not fail the build
 
 # Add bootloader restoring script
 cat >/usr/bin/bootloader_restore.sh <<'SCRIPTEOF'
