@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plug OS desktop prototype</title>
+<meta name="claude:search" content="An interactive desktop operating system prototype called Plug OS, styled as dark glass with gold accents over a living particle wallpaper. Click the dock to open draggable windows for an office suite, a browser, an app store, a game library, files, settings and an AI assistant. Change or upload the wallpaper. Similar to a Windows 11 or macOS desktop simulator in the browser.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, luxe, calm — a premium OS, not a toy.
+   IDEA: the page IS the desktop you'd see after boot.
+   PICTURE: full-bleed living wallpaper + glass windows.
+   COLOUR/TYPE: near-black, Plug gold, violet; Sora titles, Inter UI.
+   LAYOUT: top bar, desktop, centred dock; windows float. */
+:root{color-scheme:dark;--bg:#0b0b12;--ink:#f3efe6;--mut:#a8a3b8;--gold:#e8b84a;--vio:#7c5cff;--glass:rgba(22,20,34,.62);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wall,#wallimg,#wallvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#wallimg,#wallvid{display:none}
+#dim{position:fixed;inset:0;background:#000;opacity:.15;pointer-events:none}
+</style>
+<canvas id="wall" aria-hidden="true"></canvas>
+<img id="wallimg" alt="">
+<video id="wallvid" muted loop playsinline></video>
+<div id="dim"></div>
+
+<style>
+#boot{position:fixed;inset:0;background:#000;z-index:999;display:grid;place-items:center;transition:opacity .8s}
+#boot.gone{opacity:0;pointer-events:none}
+#boot svg{width:120px;height:120px}
+#boot path{stroke:var(--gold);stroke-width:3;fill:none;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.6s ease forwards}
+#boot .mot{font:600 13px Sora;letter-spacing:.3em;color:var(--gold);opacity:0;text-align:center;margin-top:18px;animation:fade 1s 1.2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:.85}}
+</style>
+<div id="boot"><div><svg viewBox="0 0 100 100"><path d="M30 80V20h26a18 18 0 0 1 0 36H30M62 56l14 24"/><path d="M20 50h10M70 38h10"/></svg><div class="mot">SINE MACULA</div></div></div>
+
+<style>
+#bar{position:fixed;top:0;left:0;right:0;height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:rgba(10,9,16,.55);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);z-index:500;font-size:13px}
+#bar .plug{font:700 14px Sora;color:var(--gold);padding:4px 8px;border-radius:6px}
+#bar .plug:hover{background:rgba(255,255,255,.08)}
+#appname{font-weight:600}
+#bar .sp{flex:1}
+#bar .st{color:var(--mut);display:flex;gap:12px;align-items:center}
+.orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),conic-gradient(var(--gold),var(--vio),var(--gold));box-shadow:0 0 12px #e8b84a88;animation:spin 6s linear infinite}
+@keyframes spin{to{filter:hue-rotate(40deg)}}
+</style>
+<header id="bar">
+  <button class="plug" id="menuBtn" aria-label="Open Plug menu">⏻ Plug</button>
+  <span id="appname">Desktop</span>
+  <span class="sp"></span>
+  <span class="st"><span>Wi-Fi</span><span>Vol 60%</span><span>Batt 87%</span><span id="clock"></span></span>
+  <button class="orb" id="remyOrb" aria-label="Open Remy"></button>
+</header>
+
+<style>
+#icons{position:fixed;top:52px;left:16px;display:grid;gap:10px;z-index:1}
+.di{width:84px;text-align:center;padding:8px 4px;border-radius:10px;font-size:12px;text-shadow:0 1px 3px #000}
+.di:hover{background:rgba(255,255,255,.08)}
+.ic{width:44px;height:44px;border-radius:12px;margin:0 auto 6px;display:grid;place-items:center;font:700 15px Sora;color:#111;box-shadow:0 6px 16px #0007,inset 0 1px 0 #fff6}
+#samplenote{position:fixed;right:14px;bottom:96px;font-size:11px;color:var(--mut);text-shadow:0 1px 2px #000;z-index:1}
+</style>
+<nav id="icons" aria-label="Desktop icons"></nav>
+<style>#hero{position:fixed;top:18vh;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:0;text-shadow:0 4px 30px #000}#hero .t{font:600 clamp(56px,9vw,112px)/1 Sora;letter-spacing:-.03em}#hero .d{color:var(--mut);margin-top:10px;font-size:16px}#hero .m{margin-top:6px;font:600 12px Sora;letter-spacing:.3em;color:var(--gold);opacity:.7}</style>
+<div id="hero" aria-hidden="true"><div class="t" id="ht"></div><div class="d" id="hd"></div><div class="m">PLUG OS · SINE MACULA</div></div>
+<div id="samplenote">Prototype · sample files and apps</div>
+
+<style>
+#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:8px 10px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);border-radius:20px;z-index:500;box-shadow:0 20px 50px #0008;max-width:calc(100vw - 16px);overflow-x:auto}
+.dk{position:relative;width:48px;height:48px;flex:none;transition:transform .15s}
+.dk:hover{transform:translateY(-6px) scale(1.15)}
+.dk .ic{margin:0;width:48px;height:48px}
+.dk.on::after{content:"";position:absolute;bottom:-6px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--gold)}
+.dk .tip{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);background:#000c;padding:3px 8px;border-radius:6px;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none}
+.dk:hover .tip{opacity:1}
+</style>
+<nav id="dock" aria-label="Dock"></nav>
+
+<style>
+#menu{position:fixed;top:44px;left:10px;width:min(440px,calc(100vw - 20px));background:var(--glass);backdrop-filter:blur(26px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:16px;z-index:600;display:none;box-shadow:0 30px 60px #000a}
+#menu.open{display:block}
+#q{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0006;font-size:16px}
+#menu h4{margin:14px 0 8px;font:600 12px Inter;color:var(--mut)}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.mg .di{width:auto;text-shadow:none}
+.ws{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d;font-size:13px}
+.chip:hover,.chip.sel{border-color:var(--gold);color:var(--gold)}
+</style>
+<div id="menu" role="dialog" aria-label="Plug menu">
+  <input id="q" placeholder="Ask or search… e.g. “open sheets” or “aurora wallpaper”" autocomplete="off">
+  <h4>Pinned</h4><div class="mg" id="pins"></div>
+  <h4>Workspaces</h4>
+  <div class="ws"><button class="chip" data-ws="office">Office day</button><button class="chip" data-ws="tax">Tax season</button><button class="chip" data-ws="play">Game night</button><button class="chip" data-ws="clear">Clear desktop</button></div>
+</div>
+
+<style>
+.win{position:fixed;min-width:300px;min-height:200px;background:rgba(18,17,28,.86);backdrop-filter:blur(24px) saturate(1.3);border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 70px #000b;display:flex;flex-direction:column;overflow:hidden;resize:both}
+.win.max{inset:34px 0 0 0!important;width:auto!important;height:auto!important;border-radius:0;resize:none}
+.tb{height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;cursor:grab;border-bottom:1px solid var(--line);flex:none;user-select:none}
+.tb b{font:600 13px Sora;flex:1}
+.tb .ctl{display:flex;gap:4px}
+.tb .ctl button{width:28px;height:28px;border-radius:7px;color:var(--mut)}
+.tb .ctl button:hover{background:#ffffff14;color:var(--ink)}
+.tb .ctl .x:hover{background:#e5484d;color:#fff}
+.body{flex:1;overflow:auto;padding:14px}
+.tool{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tool button,.btn{padding:6px 10px;border-radius:8px;background:#ffffff10;border:1px solid var(--line);font-size:13px}
+.tool button:hover,.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.page{background:#f8f6f1;color:#1d1b22;border-radius:6px;padding:28px 34px;min-height:300px;outline:none;font:15px/1.6 Georgia,serif}
+.page h1{font:700 24px Sora;margin:0 0 10px}
+table.sh{border-collapse:collapse;font-size:13px}
+.sh th,.sh td{border:1px solid #ffffff1a;min-width:78px;height:28px;padding:0}
+.sh th{background:#ffffff0d;color:var(--mut);font-weight:500;padding:0 6px}
+.sh input{width:100%;height:28px;border:0;background:none;padding:0 6px;font-size:13px;text-align:right}
+.sh input:focus{background:#e8b84a22;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#ffffff08;display:flex;flex-direction:column;gap:6px}
+.card .ic{margin:0}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#7c5cff33;color:#c9bcff;align-self:flex-start}
+.tag.n{background:#e8b84a2a;color:var(--gold)}
+.mut{color:var(--mut);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+<div id="wins"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const APPS={
+ write:{n:'Plug Write',c:'#4f8cff',l:'W',w:640,h:520},
+ sheets:{n:'Plug Sheets',c:'#3ecf8e',l:'S',w:700,h:440},
+ deck:{n:'Plug Deck',c:'#ff8a4c',l:'D',w:700,h:460},
+ browser:{n:'Sovereign Browser',c:'#e8b84a',l:'SB',w:820,h:540},
+ store:{n:'Plug Store',c:'#7c5cff',l:'St',w:760,h:520},
+ games:{n:'Games',c:'#ff4f7b',l:'G',w:720,h:480},
+ files:{n:'Files',c:'#9aa4b5',l:'F',w:560,h:400},
+ settings:{n:'Settings',c:'#c9c3d6',l:'⚙',w:560,h:520},
+ remy:{n:'Remy',c:'#e8b84a',l:'R',w:400,h:520}
+};
+const ic=k=>`<span class="ic" style="background:linear-gradient(145deg,${APPS[k].c},${APPS[k].c}99)">${APPS[k].l}</span>`;
+
+/* ---------- wallpaper engine ---------- */
+const cv=$('#wall'),cx=cv.getContext('2d');let W,H,mode='living',mouse={x:-999,y:-999},t=0,parts=[];
+const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;parts=Array.from({length:Math.min(300,(W*H)/4500|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*2.2+.6,g:Math.random()<.6}))};
+fit();addEventListener('resize',fit);addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){t+=.004;
+ if(mode==='living'||mode==='pulse'){
+  const beat=mode==='pulse'?(Math.sin(t*28)**8):0;
+  const g=cx.createRadialGradient(W*.7,H*.3,0,W*.5,H*.5,Math.max(W,H));g.addColorStop(0,'#241a3d');g.addColorStop(.5,'#110e1c');g.addColorStop(1,'#07070c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(const p of parts){const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);if(d<140){p.vx+=dx/d*.05;p.vy+=dy/d*.05}
+   p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(t+p.y*.01)*.15;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+   cx.beginPath();cx.arc(p.x,p.y,p.r*(1+beat*1.6),0,7);cx.fillStyle=p.g?'rgba(232,184,74,.85)':'rgba(140,110,255,.8)';cx.shadowBlur=p.r>2?10:0;cx.shadowColor=cx.fillStyle;cx.fill()}cx.shadowBlur=0;
+  cx.strokeStyle='rgba(232,184,74,.1)';for(let i=0;i<parts.length;i+=2){const a=parts[i],b=parts[(i+7)%parts.length];if(Math.hypot(a.x-b.x,a.y-b.y)<120){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+ }else if(mode==='aurora'){
+  const h=new Date().getHours(),day=h>6&&h<18;cx.fillStyle=day?'#0f0b1a':'#06060c';cx.fillRect(0,0,W,H);
+  for(let k=0;k<4;k++){cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=20)cx.lineTo(x,H*.45+Math.sin(x*.004+t*3+k)*80+k*50);cx.lineTo(W,H);cx.closePath();
+   const g=cx.createLinearGradient(0,H*.3,0,H);g.addColorStop(0,k%2?'rgba(124,92,255,.25)':'rgba(232,184,74,.22)');g.addColorStop(1,'transparent');cx.fillStyle=g;cx.fill()}
+ }
+ if(!still&&mode!=='upload')requestAnimationFrame(frame)}
+function setWall(m){mode=m;$('#wallimg').style.display=$('#wallvid').style.display='none';cv.style.display=m==='upload'?'none':'block';if(m!=='upload')frame();try{localStorage.setItem('plug-wall',m)}catch(e){}}
+frame();
+
+/* ---------- windows ---------- */
+let z=10,open={};
+function openApp(k){$('#menu').classList.remove('open');if(open[k]){focus(open[k]);open[k].style.display='flex';return}
+ const a=APPS[k],w=document.createElement('section');w.className='win';w.setAttribute('aria-label',a.n);
+ const n=Object.keys(open).length,narrow=innerWidth<700;
+ if(narrow)w.classList.add('max');
+ Object.assign(w.style,{width:Math.min(a.w,innerWidth-20)+'px',height:Math.min(a.h,innerHeight-130)+'px',left:Math.max(10,(innerWidth-a.w)/2+n*28)+'px',top:Math.max(44,70+n*24)+'px'});
+ w.innerHTML=`<div class="tb">${ic(k).replace('class="ic"','class="ic" style="width:22px;height:22px;border-radius:6px;font-size:10px;margin:0;background:'+a.c+'"')}<b>${a.n}</b><span class="ctl"><button aria-label="Minimize">–</button><button aria-label="Maximize">▢</button><button class="x" aria-label="Close">✕</button></span></div><div class="body">${VIEWS[k]()}</div>`;
+ w.dataset.k=k;$('#wins').append(w);open[k]=w;focus(w);drag(w);
+ const [mi,ma,cl]=w.querySelectorAll('.ctl button');
+ mi.onclick=()=>{w.style.display='none';$('#appname').textContent='Desktop'};ma.onclick=()=>w.classList.toggle('max');
+ cl.onclick=()=>{w.remove();delete open[k];renderDock();$('#appname').textContent='Desktop'};
+ w.addEventListener('pointerdown',()=>focus(w));(INIT[k]||(()=>{}))(w);renderDock()}
+function focus(w){w.style.zIndex=++z;$('#appname').textContent=APPS[w.dataset.k||'files']?.n||'Desktop'}
+function drag(w){const tb=w.querySelector('.tb');let sx,sy,ox,oy;tb.addEventListener('pointerdown',e=>{if(e.target.closest('button')||w.classList.contains('max'))return;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;tb.setPointerCapture(e.pointerId);
+ tb.onpointermove=e=>{w.style.left=ox+e.clientX-sx+'px';w.style.top=Math.max(34,oy+e.clientY-sy)+'px'};tb.onpointerup=()=>tb.onpointermove=null});
+ tb.addEventListener('dblclick',()=>w.classList.toggle('max'))}
+
+/* ---------- app views ---------- */
+const STORE=[['Google Chrome','Web','Native'],['Microsoft Edge','Web','Native'],['Firefox','Web','Native'],['Google Workspace','Web','Web app'],['Steam','Games','Native'],['Epic Games (Heroic)','Games','Native'],['Microsoft Office desktop','Office','Wine'],['Adobe Photoshop','Creative','Windows VM'],['Google Play apps','Mobile','Waydroid'],['Netflix','Movies','Web app'],['VLC media player','Movies','Native'],['qBittorrent','Downloads','Native'],['ChatGPT','AI','Web app'],['Claude','AI','Web app'],['LM Studio','AI','Native'],['Discord','Social','Native'],['OBS Studio','Creative','Native'],['Spotify','Music','Native']];
+const GAMES=[['Cyberpunk 2077','Proton','Plays great'],['Elden Ring','Proton','Plays great'],['Baldur’s Gate 3','Proton','Plays great'],['Pokémon (Android)','Waydroid','Plays'],['Minecraft Java','Native','Plays great'],['Valorant','Blocked','Anti-cheat refuses Linux']];
+const VIEWS={
+ write:()=>`<div class="tool"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="formatBlock" data-v="h1">Heading</button><button data-c="insertUnorderedList">• List</button><span class="mut" id="wc" style="margin-left:auto;align-self:center"></span></div><div class="page" contenteditable="true" spellcheck="true"><h1>Project Refuge — grant letter</h1><p>Dear review committee,</p><p>Project Refuge requests support for its Groveport pilot site, a dual-entity housing model pairing a nonprofit with an LLC builder.</p><p>Type anywhere on this page — Plug Write saves as .docx, .odt or PDF.</p></div>`,
+ sheets:()=>{let h='<p class="mut" style="margin:0 0 8px">Type numbers or formulas like =SUM(B2:B4) or =B2*1.08</p><div style="overflow:auto"><table class="sh"><tr><th></th>'+'ABCDEF'.split('').map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  const seed={A1:'Client',B1:'Fee',A2:'Return #1',B2:'250',A3:'Return #2',B3:'400',A4:'Bookkeeping',B4:'600',A5:'Total',B5:'=SUM(B2:B4)'};
+  for(let r=1;r<=10;r++){h+=`<tr><th>${r}</th>`;for(const c of 'ABCDEF'){const id=c+r;h+=`<td><input data-id="${id}" data-f="${seed[id]||''}" value="${seed[id]||''}" aria-label="${id}"></td>`}h+='</tr>'}return h+'</table></div>'},
+ deck:()=>`<div class="row" style="align-items:stretch;height:100%"><div style="width:120px;display:grid;gap:8px;align-content:start"><div class="card" style="aspect-ratio:16/9;padding:6px;font-size:10px;border-color:var(--gold)">1 · Title</div><div class="card" style="aspect-ratio:16/9;padding:6px;font-size:10px">2 · Problem</div><div class="card" style="aspect-ratio:16/9;padding:6px;font-size:10px">3 · Plan</div></div><div style="flex:1;aspect-ratio:16/9;max-height:100%;border-radius:10px;background:linear-gradient(135deg,#17122b,#0b0b12);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:20px"><div contenteditable="true" style="outline:none"><div style="font:700 34px Sora;color:var(--gold)">Digital Black Wall Street</div><div style="color:var(--mut);margin-top:8px">A parallel economic federation — click to edit</div></div></div></div>`,
+ browser:()=>`<div class="row" style="margin-bottom:10px"><span class="chip sel">Home</span><span class="chip">+ tab</span><input style="flex:1;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0006;font-size:14px" value="sovereign://home" aria-label="Address"></div><div style="text-align:center;padding:20px 0 14px"><div style="font:700 30px Sora">Sovereign</div><p class="mut">Private by default · Chromium engine · runs every Chrome extension</p></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${[['Google','https://www.google.com'],['YouTube','https://www.youtube.com'],['Gmail','https://mail.google.com'],['ChatGPT','https://chatgpt.com'],['Claude','https://claude.ai'],['Netflix','https://www.netflix.com']].map(([n,u])=>`<a class="card" style="color:inherit;text-decoration:none;align-items:center" href="${u}" target="_blank" rel="noopener">${n}<span class="mut">opens in a tab</span></a>`).join('')}</div><div class="card" style="margin-top:12px;flex-direction:row;align-items:center"><div style="width:120px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#ff4f7b,#7c5cff);display:grid;place-items:center;font:700 13px Sora">NerdTV</div><div><b>NerdTV dock</b><div class="mut">Live channel docked on the home page</div></div></div>`,
+ store:()=>`<div class="row" style="margin-bottom:12px" id="cats">${['All','Web','Office','Games','Mobile','Movies','AI','Downloads','Creative'].map((c,i)=>`<button class="chip${i?'':' sel'}" data-cat="${c}">${c}</button>`).join('')}</div><div class="grid" id="sgrid"></div><p class="mut" style="margin-top:12px">The tag shows how each app runs: Native (Linux), Wine/Proton (Windows), Waydroid (Android), Windows VM, or Web app.</p>`,
+ games:()=>`<div class="grid">${GAMES.map(([n,l,s])=>`<div class="card"><div style="height:80px;border-radius:8px;background:linear-gradient(135deg,#2a1d4a,#ff4f7b55)"></div><b>${n}</b><span class="tag${l==='Native'?' n':''}">${l}</span><span class="mut">${s}</span></div>`).join('')}</div><p class="mut" style="margin-top:12px">Steam, Epic and GOG libraries appear here together. Sample library.</p>`,
+ files:()=>`<div class="row" style="align-items:start"><div style="width:140px;display:grid;gap:4px">${['Home','Documents','Downloads','Pictures','Videos','Plug Drive'].map(f=>`<button class="chip" style="text-align:left;border-radius:8px">${f}</button>`).join('')}</div><div style="flex:1;display:grid;gap:6px">${[['Refuge grant letter.docx','Plug Write'],['Q4 tax clients.xlsx','Plug Sheets'],['DBWS pitch.pptx','Plug Deck'],['Blood of Kings cut 03.mp4','Video'],['setup.exe','Opens in Bottles']].map(([f,a])=>`<div class="card" style="flex-direction:row;justify-content:space-between;padding:10px"><span>${f}</span><span class="mut">${a}</span></div>`).join('')}</div></div>`,
+ settings:()=>`<h3 style="font:600 16px Sora;margin:0 0 10px">Wallpaper</h3><div class="ws" id="wmodes">${[['living','Living particles'],['aurora','Aurora'],['pulse','Pulse'],['upload','Upload']].map(([k,n])=>`<button class="chip" data-w="${k}">${n}</button>`).join('')}</div><label class="btn" style="display:inline-block;margin-top:12px">Choose image or MP4<input type="file" id="up" accept="image/*,video/mp4,video/webm" hidden></label><div style="margin-top:14px;display:grid;gap:10px;max-width:320px"><label>Dim <input type="range" id="dimr" min="0" max="80" value="15" style="width:100%"></label><label>Blur (uploads) <input type="range" id="blurr" min="0" max="20" value="0" style="width:100%"></label></div><h3 style="font:600 16px Sora;margin:20px 0 8px">Privacy</h3><div class="card"><div class="row" style="justify-content:space-between"><span>Telemetry</span><span class="tag n">Off — always</span></div><div class="row" style="justify-content:space-between"><span>Remy uses cloud models</span><span class="tag">Ask each time</span></div><div class="row" style="justify-content:space-between"><span>Updates</span><span class="tag n">Atomic · rollback ready</span></div></div>`,
+ remy:()=>`<div style="display:flex;flex-direction:column;height:100%"><div id="chat" style="flex:1;overflow:auto;display:grid;gap:8px;align-content:start"><div class="card" style="background:#e8b84a14">Hey, I’m Remy. I run on your machine first. Try “open sheets”, “aurora wallpaper”, “start game night” or “find tax files”.</div></div><form id="rf" class="row" style="margin-top:10px"><input id="ri" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0006;font-size:16px" placeholder="Tell Remy what you want" aria-label="Message Remy"><button class="btn gold">Send</button></form><p class="mut" style="margin:6px 0 0">Prototype: replies are scripted.</p></div>`
+};
+const INIT={
+ write:w=>{const p=w.querySelector('.page'),wc=w.querySelector('#wc'),u=()=>wc.textContent=(p.innerText.trim().split(/\s+/).length)+' words';u();p.oninput=u;
+  w.querySelectorAll('.tool button').forEach(b=>b.onclick=()=>{document.execCommand(b.dataset.c,false,b.dataset.v?`<${b.dataset.v}>`:null);p.focus()})},
+ sheets:w=>{const cells=[...w.querySelectorAll('.sh input')],val=id=>{const c=w.querySelector(`[data-id="${id}"]`);const v=c?.dataset.f||'';return v.startsWith('=')?calc(v):parseFloat(v)||0};
+  const range=(a,b)=>{const out=[],c1=a.charCodeAt(0),c2=b.charCodeAt(0),r1=+a.slice(1),r2=+b.slice(1);for(let c=c1;c<=c2;c++)for(let r=r1;r<=r2;r++)out.push(val(String.fromCharCode(c)+r));return out};
+  function calc(f){try{let e=f.slice(1).toUpperCase().replace(/(SUM|AVG)\(([A-F]\d+):([A-F]\d+)\)/g,(m,fn,a,b)=>{const r=range(a,b),s=r.reduce((x,y)=>x+y,0);return fn==='SUM'?s:s/r.length}).replace(/[A-F]\d+/g,id=>val(id));if(!/^[\d+\-*/().\s]+$/.test(e))return'#ERR';return Math.round(Function('return '+e)()*100)/100}catch(x){return'#ERR'}}
+  const paint=()=>cells.forEach(c=>{if(document.activeElement!==c)c.value=c.dataset.f.startsWith('=')?calc(c.dataset.f):c.dataset.f});
+  cells.forEach(c=>{c.onfocus=()=>c.value=c.dataset.f;c.oninput=()=>c.dataset.f=c.value;c.onblur=paint;c.onkeydown=e=>{if(e.key==='Enter')c.blur()}});paint()},
+ store:w=>{const g=w.querySelector('#sgrid'),inst=new Set(['Google Chrome','Steam','LM Studio']),draw=cat=>{g.innerHTML=STORE.filter(s=>cat==='All'||s[1]===cat).map(([n,c,l])=>`<div class="card"><b>${n}</b><span class="tag${l==='Native'?' n':''}">${l}</span><span class="mut">${c}</span><button class="btn${inst.has(n)?'':' gold'}" data-n="${n}">${inst.has(n)?'Installed':'Get'}</button></div>`).join('');
+  g.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{inst.has(b.dataset.n)?inst.delete(b.dataset.n):inst.add(b.dataset.n);draw(cat)})};draw('All');
+  w.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{w.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');draw(b.dataset.cat)})},
+ settings:w=>{const mark=()=>w.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('sel',b.dataset.w===mode));mark();
+  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w==='upload'){w.querySelector('#up').click();return}setWall(b.dataset.w);mark()});
+  w.querySelector('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),vid=f.type.startsWith('video');setWall('upload');const el=$(vid?'#wallvid':'#wallimg');el.src=u;el.style.display='block';if(vid)el.play().catch(()=>{});mark()};
+  w.querySelector('#dimr').oninput=e=>$('#dim').style.opacity=e.target.value/100;
+  w.querySelector('#blurr').oninput=e=>{$('#wallimg').style.filter=$('#wallvid').style.filter=`blur(${e.target.value}px)`}},
+ remy:w=>{const chat=w.querySelector('#chat'),say=(t,me)=>{const d=document.createElement('div');d.className='card';if(me)d.style.cssText='align-self:end;background:#7c5cff22';d.textContent=t;chat.append(d);chat.scrollTop=1e6};
+  w.querySelector('#rf').onsubmit=e=>{e.preventDefault();const i=w.querySelector('#ri'),t=i.value.trim();if(!t)return;say(t,true);i.value='';setTimeout(()=>say(intent(t)),350)}}
+};
+function intent(t){t=t.toLowerCase();
+ for(const k of Object.keys(APPS))if(t.includes(k)||t.includes(APPS[k].n.toLowerCase())){openApp(k);return`Opened ${APPS[k].n}.`}
+ if(/word|doc|letter/.test(t)){openApp('write');return'Opened Plug Write.'}if(/excel|spread/.test(t)){openApp('sheets');return'Opened Plug Sheets.'}
+ if(/chrome|web|google/.test(t)){openApp('browser');return'Opened Sovereign Browser. Chrome and Edge are one tap away in Plug Store.'}
+ for(const m of['aurora','pulse','living'])if(t.includes(m)){setWall(m);return`Wallpaper set to ${m}.`}
+ if(/game/.test(t)){workspace('play');return'Game night: Games and Store are open, notifications muted.'}
+ if(/tax/.test(t)){workspace('tax');return'Tax season workspace open. Found “Q4 tax clients.xlsx”.'}
+ return'Got it. In the full build I’d route that to your local model and act on it.'}
+function workspace(n){Object.values(open).forEach(w=>w.remove());open={};({office:['write','sheets'],tax:['sheets','files','write'],play:['games','store'],clear:[]})[n].forEach(openApp);renderDock()}
+
+/* ---------- chrome: dock, icons, menu, clock ---------- */
+const DOCK=['write','sheets','deck','browser','store','games','files','settings','remy'];
+function renderDock(){$('#dock').innerHTML=DOCK.map(k=>`<button class="dk${open[k]?' on':''}" data-k="${k}" aria-label="${APPS[k].n}">${ic(k)}<span class="tip">${APPS[k].n}</span></button>`).join('');$('#dock').querySelectorAll('.dk').forEach(b=>b.onclick=()=>openApp(b.dataset.k))}
+$('#icons').innerHTML=['files','browser','games','store'].map(k=>`<button class="di" data-k="${k}">${ic(k)}${APPS[k].n}</button>`).join('');
+$('#icons').querySelectorAll('.di').forEach(b=>b.ondblclick=b.onclick=()=>openApp(b.dataset.k));
+$('#pins').innerHTML=DOCK.map(k=>`<button class="di" data-k="${k}">${ic(k)}${APPS[k].n}</button>`).join('');
+$('#pins').querySelectorAll('.di').forEach(b=>b.onclick=()=>openApp(b.dataset.k));
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('open');$('#q').focus()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#menuBtn'))$('#menu').classList.remove('open')});
+$('#q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){const r=intent(e.target.value);e.target.value='';$('#menu').classList.remove('open');if(!open.remy)openApp('remy');setTimeout(()=>{const c=open.remy?.querySelector('#chat');if(c){const d=document.createElement('div');d.className='card';d.textContent=r;c.append(d)}},50)}if(e.key==='Escape')$('#menu').classList.remove('open')};
+document.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{workspace(b.dataset.ws);$('#menu').classList.remove('open')});
+$('#remyOrb').onclick=()=>openApp('remy');
+addEventListener('keydown',e=>{if(e.altKey&&e.code==='Space'){e.preventDefault();$('#menuBtn').click()}});
+const tick=()=>{const n=new Date();$('#clock').textContent=n.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'});$('#ht').textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');$('#hd').textContent=n.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})};tick();setInterval(tick,15000);
+renderDock();
+try{const s=localStorage.getItem('plug-wall');if(s&&s!=='upload')setWall(s)}catch(e){}
+setTimeout(()=>$('#boot').classList.add('gone'),still?100:2600);
+}
+</script>
+</body>
+</html>

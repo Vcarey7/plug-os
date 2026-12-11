@@ -1,0 +1,45 @@
+# Plug OS status
+
+## Phase 1 — Bootable base
+- [x] Start from the Universal Blue image template on the Bazzite base (Fedora Atomic + KDE)
+- [x] Rebrand: OS name, logo, Living Gold wallpaper, Breeze Dark + gold accent, lock screen wallpaper
+- [x] GitHub Actions builds the image on every push and daily; installer ISO builds after each pushed image build
+- [ ] First image build passes and is published to ghcr.io/vcarey7/plug-os
+- [ ] First installer ISO builds; install it in a VM; confirm `bootc upgrade` and `bootc rollback`
+- [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
+- [ ] Boot splash (Plymouth) and login screen (SDDM) in Plug style
+- [ ] NVIDIA image variant (`plug-os-nvidia` on bazzite-nvidia-open)
+
+## Phase 2 — The Plug desktop
+- [ ] Plasma layout: top bar + centred floating dock, Plug global theme package
+- [ ] Live wallpaper plugin: particles, aurora, upload image/MP4, music pulse
+- [ ] Plug menu: plain-English launcher (KRunner plugin) wired to a local model
+- [ ] Workspaces: save and restore app/window sets
+
+## Phase 3 — Compatibility
+- [ ] Verify Steam/Proton with 5 popular games; Heroic for Epic/GOG preinstalled
+- [ ] Bottles preinstalled; double-click .exe opens in Bottles
+- [ ] Waydroid setup guide incl. Google Play
+- [ ] One-click Windows VM for apps Wine can't run
+- [ ] Browsers: Sovereign Browser default; Chrome, Edge, Firefox in Plug Store
+
+## Phase 4 — Plug Office + Plug Store
+- [ ] ONLYOFFICE packaged as Plug Write / Sheets / Deck with Plug templates
+- [ ] Plug Store front end over Flathub plus a Plug repo
+- [ ] Plug Drive (Nextcloud client) optional on first boot
+
+## Phase 5 — Remy and AI
+- [ ] Remy system service: local model, hotkey, voice
+- [ ] Per-app AI permissions and a visible cloud-AI indicator
+- [ ] Remy actions: open apps, find files, draft documents, change settings
+
+## Phase 6 — Ship
+- [ ] Setup wizard: local account, privacy choices, wallpaper, import from Windows
+- [ ] Install on 3 real PCs (Core Ultra 7 laptop, older 8 GB PC, NVIDIA gaming PC)
+- [ ] Website + download page; public beta
+
+## Blockers
+- None yet.
+
+## Log
+- 2026-12-11 — Phase 1 scaffold: repo created from the Universal Blue template, Bazzite base, Plug branding, wallpaper, logo, CI for image + ISO.
