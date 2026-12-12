@@ -37,5 +37,29 @@ rm -f /etc/xdg/autostart/bazzite-announcement.desktop
 KFAV=/usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
 [[ -f "$KFAV" ]] && sed -i 's|io.github.ublue_os.yafti_gtk.desktop;||' "$KFAV"
 
-### 6. Services
+### 6. Login screen (Plasma Login Manager) uses the Plug wallpaper.
+# The greeter only reads its wallpaper from /etc/plasmalogin.conf (drop-in dirs are ignored by
+# the current release), so append it there. Verified in a VM on Dec 12 2026.
+PLC=/etc/plasmalogin.conf
+touch "$PLC"
+if ! grep -q 'PlugOS/contents/images' "$PLC"; then
+  cat >> "$PLC" <<'PLCEOF'
+
+[Greeter]
+WallpaperPluginId=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/PlugOS/contents/images/1920x1080.png
+PLCEOF
+fi
+
+### 7. Boot splash: Plug logo instead of Bazzite's.
+# Bazzite's Plymouth theme (bgrt) draws the spinner theme's watermark under the firmware logo.
+cp -f /usr/share/plug-os/plymouth/watermark.png /usr/share/plymouth/themes/spinner/watermark.png
+# The splash runs from the initramfs, so rebuild it with the new image inside.
+KVER="$(ls /usr/lib/modules | sort -V | tail -n1)"
+/usr/bin/dracut --no-hostonly --kver "$KVER" --reproducible --zstd -v --add ostree -f "/usr/lib/modules/$KVER/initramfs.img"
+chmod 0600 "/usr/lib/modules/$KVER/initramfs.img"
+
+### 8. Services
 systemctl enable podman.socket
