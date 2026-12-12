@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "Digital Plug Co." }],
+        "Description": "A living brain drawn in stars, with signals moving through the network",
+        "Id": "org.plugos.brainstarmap",
+        "License": "GPL-2.0-or-later",
+        "Name": "Plug Brain Star Map",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
