@@ -82,3 +82,4 @@ fi
 
 ### 9. Services
 systemctl enable podman.socket
+systemctl enable plug-os-gpu-detect.service

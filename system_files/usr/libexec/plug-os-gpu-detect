@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# Plug OS: on machines with no real graphics card (VMs, cloud PCs) the desktop would be drawn
+# by a slow CPU emulation of a GPU. There, switch the desktop shell to Qt's software renderer,
+# which only redraws what changed. Override with /etc/plug-os/renderer containing gpu or software.
+set -u
+OUT=/run/plug-os/plasmashell.env
+mkdir -p /run/plug-os
+: > "$OUT"
+mode=auto
+[[ -r /etc/plug-os/renderer ]] && mode="$(tr -d '[:space:]' < /etc/plug-os/renderer)"
+if [[ "$mode" == auto ]]; then
+  mode=software
+  for v in /sys/class/drm/card*/device/vendor; do
+    [[ -r "$v" ]] || continue
+    case "$(cat "$v")" in 0x10de|0x1002|0x8086) mode=gpu ;; esac   # NVIDIA, AMD, Intel
+  done
+fi
+[[ "$mode" == software ]] && echo "QT_QUICK_BACKEND=software" > "$OUT"
+echo "plug-os-gpu-detect: desktop renderer = $mode"

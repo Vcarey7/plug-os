@@ -1,0 +1,12 @@
+[Unit]
+Description=Plug OS: choose the desktop renderer (light mode on machines without a GPU)
+After=systemd-udev-settle.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/plug-os-gpu-detect
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
