@@ -61,5 +61,24 @@ KVER="$(ls /usr/lib/modules | sort -V | tail -n1)"
 /usr/bin/dracut --no-hostonly --kver "$KVER" --reproducible --zstd -v --add ostree -f "/usr/lib/modules/$KVER/initramfs.img"
 chmod 0600 "/usr/lib/modules/$KVER/initramfs.img"
 
-### 8. Services
+### 8. Identity: image-info + terminal welcome banner (MOTD)
+INFO=/usr/share/ublue-os/image-info.json
+if [[ -f "$INFO" ]]; then
+  BASE_NAME="$(jq -r '."image-name"' "$INFO")"
+  PLUG_NAME="plug-os"
+  [[ "$BASE_NAME" == *nvidia* ]] && PLUG_NAME="plug-os-nvidia"
+  jq --arg n "$PLUG_NAME" \
+     '."image-name"=$n | ."image-vendor"="vcarey7" | ."image-ref"=("ostree-image-signed:docker://ghcr.io/vcarey7/" + $n) | ."image-tag"="latest" | ."image-branch"="latest"' \
+     "$INFO" > /tmp/image-info.json && cp -f /tmp/image-info.json "$INFO"
+fi
+MOTD=/usr/share/ublue-os/motd
+if [[ -d "$MOTD" ]]; then
+  for t in "$MOTD/template.md" "$MOTD/template.sv.md"; do
+    [[ -f "$t" ]] && cp -f /usr/share/plug-os/motd/template.md "$t"
+  done
+  rm -f "$MOTD"/tips/*.md
+  cp -f /usr/share/plug-os/motd/tips/*.md "$MOTD/tips/"
+fi
+
+### 9. Services
 systemctl enable podman.socket
