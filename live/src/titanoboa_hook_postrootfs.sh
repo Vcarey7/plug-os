@@ -557,3 +557,12 @@ fi
 dnf -yq install gparted
 
 ###############################
+
+# Plug OS: brand the installer launcher (desktop icon, app menu, taskbar)
+for f in /usr/share/applications/liveinst.desktop /usr/share/applications/anaconda.desktop; do
+    [[ -f "$f" ]] || continue
+    sed -i -e 's|^Name=.*|Name=Install Plug OS|' -e '/^Name\[/d' \
+           -e 's|^Icon=.*|Icon=/usr/share/pixmaps/plug-os-logo.png|' "$f"
+done
+# Live session: no Bazzite popups either
+rm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop

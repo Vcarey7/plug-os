@@ -30,5 +30,9 @@ fi
 # Bazzite already ships Steam, Proton, Lutris, Waydroid, Distrobox and Flatpak.
 # Plug-specific packages get added here as phases land (see STATUS.md).
 
-### 5. Services
+### 5. Remove Bazzite-branded first-login popups (Plug OS ships its own onboarding later)
+rm -f /etc/skel/.config/autostart/bazzite-portal.desktop
+rm -f /etc/xdg/autostart/bazzite-announcement.desktop
+
+### 6. Services
 systemctl enable podman.socket

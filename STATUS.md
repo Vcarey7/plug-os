@@ -6,7 +6,7 @@
 - [x] GitHub Actions builds the image on every push and daily; installer ISO builds after each pushed image build
 - [x] First image build passes and is published to ghcr.io/vcarey7/plug-os (public)
 - [x] Live installer ISO builds (Titanoboa) for plug-os (8.6 GB) and plug-os-nvidia (9.2 GB)
-- [ ] Install the ISO in a VM or spare PC; confirm `bootc upgrade` and `bootc rollback`
+- [~] Install the ISO in a VM or spare PC; confirm `bootc upgrade` and `bootc rollback` — VirtualBox test 2026-12-12: live session boots with Plug wallpaper, installer shows "Plug OS (Sine Macula) installation", install running
 - [ ] Host ISOs permanently (GitHub artifacts expire after 14 days and need a GitHub login; Release assets cap at 2 GB) — e.g. Cloudflare R2 via the S3 upload path
 - [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
 - [ ] Login screen (SDDM) Plug wallpaper — added, verify on install
@@ -52,3 +52,4 @@
 - 2026-12-11 — First Plug OS live ISO produced by Titanoboa (Plug-OS-Live.iso, ~8.6 GB); upload step failed on a missing output folder (fixed). NVIDIA live build: nouveau check made a warning.
 - 2026-12-11 — Both live ISOs built (plug-os, plug-os-nvidia) but Titanoboa writes the ISO under its own action folder, so the upload was empty. Fixed by collecting from the action's iso-dest output, with size/checksum checks.
 - 2026-12-11 — Phase 1 milestone: both live ISOs uploaded as Actions artifacts (run 48776964585). VM disk (qcow2, 5.7 GB) also builds. Next: install test on real hardware or a VM with KVM.
+- 2026-12-12 — First VM test (VirtualBox on Windows 11 Home, Hyper-V "snail" mode). Live boot OK, Plug branding OK. Found Bazzite Portal + Bazzite announcement popups and a Fedora-branded installer icon; fixed in build.sh and live hook.
