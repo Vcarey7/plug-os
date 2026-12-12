@@ -9,7 +9,7 @@ Item {
     property bool running: true
     property int seed: 1214
     property real speed: 1.0          // signal speed multiplier
-    property int signalCount: 16
+    property int signalCount: 12
 
     // brain placement (fractions of the screen)
     readonly property real brainH: Math.min(height * 0.58, width * 0.62 / 1.32)
@@ -166,11 +166,6 @@ Item {
         id: net
         anchors.fill: parent
         renderStrategy: Canvas.Cooperative
-        SequentialAnimation on opacity {   // slow "breathing"
-            running: map.running; loops: Animation.Infinite
-            NumberAnimation { from: 0.82; to: 1.0; duration: 4200; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 1.0; to: 0.82; duration: 4200; easing.type: Easing.InOutSine }
-        }
         onPaint: {
             const g = getContext("2d"); g.reset();
             const N = map.nodes, L = map.links;
@@ -194,6 +189,51 @@ Item {
         }
     }
 
+    // ---------- animation: one low-rate ticker drives everything ----------
+    property int fps: 15
+    property var sigs: []
+    property var flashLevel: []
+
+    function newSignal(sg) {
+        sg.to = Math.floor(Math.random() * nodes.length); sg.hops = 6 + Math.floor(Math.random() * 14);
+        nextHop(sg);
+    }
+    function nextHop(sg) {
+        const nb = adj[sg.to]; sg.from = sg.to;
+        if (!nb || nb.length === 0 || sg.hops <= 0) { sg.wait = Math.floor(Math.random() * fps * 2); sg.hops = -1; return; }
+        sg.to = nb[Math.floor(Math.random() * nb.length)]; sg.hops--;
+        const len = Math.hypot(nodes[sg.to].x - nodes[sg.from].x, nodes[sg.to].y - nodes[sg.from].y);
+        sg.t = 0; sg.dt = Math.min(1, 1000 / fps / Math.max(250, len * 14 / speed));
+    }
+    function resetSignals() {
+        const out = [];
+        for (let i = 0; i < signalCount; i++) out.push({ from: 0, to: 0, t: 0, dt: 0, hops: -1, wait: i * 4 });
+        sigs = out; flashLevel = new Array(nodes.length).fill(0);
+    }
+    onNodesChanged: resetSignals()
+    onSignalCountChanged: resetSignals()
+
+    Timer {
+        interval: Math.round(1000 / map.fps); repeat: true
+        running: map.running && map.nodes.length > 0
+        onTriggered: {
+            const S = map.sigs, F = map.flashLevel;
+            for (let i = 0; i < S.length; i++) {
+                const sg = S[i], it = sigItems.itemAt(i); if (!it) continue;
+                if (sg.hops < 0) { if (sg.wait-- <= 0) map.newSignal(sg); it.visible = false; continue; }
+                sg.t += sg.dt;
+                if (sg.t >= 1) { F[sg.to] = 1; map.nextHop(sg); if (sg.hops < 0) { it.visible = false; continue; } }
+                const a = map.nodes[sg.from], b = map.nodes[sg.to];
+                it.x = a.x + (b.x - a.x) * sg.t; it.y = a.y + (b.y - a.y) * sg.t; it.visible = true;
+            }
+            for (let k = 0; k < F.length; k++) {
+                if (F[k] <= 0) continue;
+                const f = flashes.itemAt(k); F[k] = Math.max(0, F[k] - 1.5 / map.fps);
+                if (f) f.opacity = F[k] * 0.75;
+            }
+        }
+    }
+
     // neurons flash when a signal reaches them
     Repeater {
         id: flashes
@@ -203,42 +243,17 @@ Item {
             x: n ? n.x - width / 2 : 0; y: n ? n.y - height / 2 : 0
             width: (n ? n.r : 2) * 9; height: width; radius: width / 2
             color: "#ffd98a"; opacity: 0
-            function fire() { fade.restart(); }
-            NumberAnimation on opacity { id: fade; running: false; from: 0.75; to: 0; duration: 900; easing.type: Easing.OutQuad }
         }
     }
 
     // travelling signals
     Repeater {
-        model: map.nodes.length > 0 ? map.signalCount : 0
+        id: sigItems
+        model: map.signalCount
         delegate: Item {
-            id: sig
-            property int from: 0
-            property int to: 0
-            property int hops: 0
-            property real t: 0
-            readonly property var a: map.nodes[from]
-            readonly property var b: map.nodes[to]
-            x: a && b ? a.x + (b.x - a.x) * t : -50
-            y: a && b ? a.y + (b.y - a.y) * t : -50
-            Rectangle { anchors.centerIn: parent; width: 14; height: 14; radius: 7; color: "#e8b64c"; opacity: 0.25 }
-            Rectangle { anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: "#fff3d6" }
-            function pickNext() {
-                const nb = map.adj[to]; from = to;
-                if (!nb || nb.length === 0 || hops <= 0) { restart(); return; }
-                to = nb[Math.floor(Math.random() * nb.length)]; hops--;
-                const dx = map.nodes[to].x - map.nodes[from].x, dy = map.nodes[to].y - map.nodes[from].y;
-                move.duration = Math.max(250, Math.sqrt(dx * dx + dy * dy) * 14 / map.speed);
-                move.restart();
-            }
-            function restart() {
-                to = Math.floor(Math.random() * map.nodes.length); hops = 6 + Math.floor(Math.random() * 14);
-                pickNext();
-            }
-            NumberAnimation { id: move; target: sig; property: "t"; from: 0; to: 1; running: false
-                onFinished: { const f = flashes.itemAt(sig.to); if (f) f.fire(); sig.pickNext(); } }
-            Timer { running: map.running && map.nodes.length > 0; interval: 200 + index * 450; onTriggered: sig.restart() }
-            Connections { target: map; function onRunningChanged() { if (map.running) move.resume(); else move.pause(); } }
+            visible: false
+            Rectangle { x: -7; y: -7; width: 14; height: 14; radius: 7; color: "#e8b64c"; opacity: 0.25 }
+            Rectangle { x: -2.5; y: -2.5; width: 5; height: 5; radius: 2.5; color: "#fff3d6" }
         }
     }
 }

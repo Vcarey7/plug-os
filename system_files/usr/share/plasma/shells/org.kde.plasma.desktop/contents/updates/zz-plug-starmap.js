@@ -6,5 +6,5 @@ for (let i = 0; i < all.length; i++) {
     d.wallpaperPlugin = "org.plugos.brainstarmap";
     d.currentConfigGroup = ["Wallpaper", "org.plugos.brainstarmap", "General"];
     d.writeConfig("Speed", 1.0);
-    d.writeConfig("Signals", 16);
+    d.writeConfig("Signals", 12);
 }
