@@ -80,6 +80,30 @@ if [[ -d "$MOTD" ]]; then
   cp -f /usr/share/plug-os/motd/tips/*.md "$MOTD/tips/"
 fi
 
-### 9. Services
+### 9. Plug Office (ONLYOFFICE Desktop Editors from Flathub, launched as "Plug Office")
+# Bazzite's flatpak manager installs this list on first boot, and again whenever the list changes,
+# so existing installs pick up Plug Office on their next boot after updating.
+FPL=/usr/share/ublue-os/bazzite/flatpak/install
+if [[ -f "$FPL" ]] && ! grep -qx 'org.onlyoffice.desktopeditors' "$FPL"; then
+  echo 'org.onlyoffice.desktopeditors' >> "$FPL"
+fi
+# Office files open in Plug Office by default.
+KMA=/etc/xdg/kde-mimeapps.list
+if [[ ! -f "$KMA" ]] || ! grep -q 'plug-office.desktop' "$KMA"; then
+  {
+    grep -q '^\[Default Applications\]' "$KMA" 2>/dev/null || echo '[Default Applications]'
+    for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword \
+             application/vnd.oasis.opendocument.text application/rtf \
+             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel \
+             application/vnd.oasis.opendocument.spreadsheet \
+             application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint \
+             application/vnd.oasis.opendocument.presentation; do
+      echo "$m=plug-office.desktop;"
+    done
+  } >> "$KMA"
+fi
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+
+### 10. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service

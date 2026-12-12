@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Plug Office
+GenericName=Documents, Spreadsheets and Slides
+Comment=Write documents, build spreadsheets and make presentations (powered by ONLYOFFICE)
+Icon=plug-office
+Exec=flatpak run org.onlyoffice.desktopeditors %U
+Terminal=false
+StartupNotify=true
+StartupWMClass=DesktopEditors
+Categories=Office;WordProcessor;Spreadsheet;Presentation;
+Keywords=word;excel;powerpoint;docx;xlsx;pptx;document;spreadsheet;presentation;office;onlyoffice;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/vnd.oasis.opendocument.text;application/rtf;text/rtf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;text/csv;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.presentation;
+Actions=NewDocument;NewSpreadsheet;NewPresentation;
+
+[Desktop Action NewDocument]
+Name=New Document
+Exec=flatpak run org.onlyoffice.desktopeditors --new:word
+
+[Desktop Action NewSpreadsheet]
+Name=New Spreadsheet
+Exec=flatpak run org.onlyoffice.desktopeditors --new:cell
+
+[Desktop Action NewPresentation]
+Name=New Presentation
+Exec=flatpak run org.onlyoffice.desktopeditors --new:slide

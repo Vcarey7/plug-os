@@ -3,6 +3,7 @@
 const PLUG_LOGO = "/usr/share/pixmaps/plug-os-logo.png";
 const DOCK_APPS = [
     "applications:org.mozilla.firefox.desktop",
+    "applications:plug-office.desktop",
     "applications:org.kde.dolphin.desktop",
     "applications:steam.desktop",
     "applications:io.github.kolunmi.Bazaar.desktop",

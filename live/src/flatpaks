@@ -15,3 +15,4 @@ runtime/org.freedesktop.Platform.VulkanLayer.OBSVkCapture/x86_64/23.08
 runtime/com.obsproject.Studio.Plugin.OBSVkCapture/x86_64/stable
 runtime/com.obsproject.Studio.Plugin.Gstreamer/x86_64/stable
 runtime/com.obsproject.Studio.Plugin.GStreamerVaapi/x86_64/stable
+app/org.onlyoffice.desktopeditors/x86_64/stable

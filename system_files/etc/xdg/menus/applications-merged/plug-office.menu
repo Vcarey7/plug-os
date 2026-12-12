@@ -1,0 +1,10 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- Plug OS: show ONLYOFFICE once, as "Plug Office" (plug-office.desktop), not twice. -->
+<Menu>
+  <Name>Applications</Name>
+  <Exclude><Filename>org.onlyoffice.desktopeditors.desktop</Filename></Exclude>
+  <Menu>
+    <Name>Office</Name>
+    <Exclude><Filename>org.onlyoffice.desktopeditors.desktop</Filename></Exclude>
+  </Menu>
+</Menu>
