@@ -9,12 +9,13 @@
 - [~] Install the ISO in a VM or spare PC; confirm `bootc upgrade` and `bootc rollback` — VirtualBox test 2026-12-12: live session boots with Plug wallpaper, installer shows "Plug OS (Sine Macula) installation", install running
 - [ ] Host ISOs permanently (GitHub artifacts expire after 14 days and need a GitHub login; Release assets cap at 2 GB) — e.g. Cloudflare R2 via the S3 upload path
 - [ ] Image signing: create a cosign key pair, add `SIGNING_SECRET` to repo secrets, commit `cosign.pub`
-- [ ] Login screen (SDDM) Plug wallpaper — added, verify on install
+- [~] Login screen Plug wallpaper — Bazzite uses plasma-login (not SDDM); defaults.conf overridden, verify on install
+- [~] About page shows Plug OS (kcm-about-distrorc)
 - [ ] Boot splash (Plymouth) in Plug style
 - [x] NVIDIA image variant `plug-os-nvidia` builds and publishes
 
 ## Phase 2 — The Plug desktop
-- [ ] Plasma layout: top bar + centred floating dock, Plug global theme package
+- [~] Plasma layout: top bar + centred floating dock (zz-plug-layout.js) — built, needs VM check
 - [ ] Live wallpaper plugin: particles, aurora, upload image/MP4, music pulse
 - [ ] Plug menu: plain-English launcher (KRunner plugin) wired to a local model
 - [ ] Workspaces: save and restore app/window sets
@@ -53,3 +54,4 @@
 - 2026-12-11 — Both live ISOs built (plug-os, plug-os-nvidia) but Titanoboa writes the ISO under its own action folder, so the upload was empty. Fixed by collecting from the action's iso-dest output, with size/checksum checks.
 - 2026-12-11 — Phase 1 milestone: both live ISOs uploaded as Actions artifacts (run 48776964585). VM disk (qcow2, 5.7 GB) also builds. Next: install test on real hardware or a VM with KVM.
 - 2026-12-12 — First VM test (VirtualBox on Windows 11 Home, Hyper-V "snail" mode). Live boot OK, Plug branding OK. Found Bazzite Portal + Bazzite announcement popups and a Fedora-branded installer icon; fixed in build.sh and live hook.
+- 2026-12-12 — Phase 2 started: floating centered dock + top bar layout script, plasma-login wallpaper, About-page branding, Bazzite setup app removed from favorites.

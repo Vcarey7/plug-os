@@ -33,6 +33,9 @@ fi
 ### 5. Remove Bazzite-branded first-login popups (Plug OS ships its own onboarding later)
 rm -f /etc/skel/.config/autostart/bazzite-portal.desktop
 rm -f /etc/xdg/autostart/bazzite-announcement.desktop
+# Drop the Bazzite setup app from the app-menu favorites
+KFAV=/usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
+[[ -f "$KFAV" ]] && sed -i 's|io.github.ublue_os.yafti_gtk.desktop;||' "$KFAV"
 
 ### 6. Services
 systemctl enable podman.socket
