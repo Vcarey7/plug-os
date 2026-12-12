@@ -26,6 +26,7 @@ Item {
         anchors.fill: parent
         source: map.background
         fillMode: Image.PreserveAspectCrop
+        sourceSize: Qt.size(map.width, map.height)   // decode at screen size, not 4K
         asynchronous: true
         opacity: 0.9
         visible: map.background != ""
@@ -190,7 +191,7 @@ Item {
     }
 
     // ---------- animation: one low-rate ticker drives everything ----------
-    property int fps: 15
+    property int fps: 12
     property var sigs: []
     property var flashLevel: []
 
