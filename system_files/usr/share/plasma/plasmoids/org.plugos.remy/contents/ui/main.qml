@@ -108,7 +108,7 @@ PlasmoidItem {
     }
 
     onExpandedChanged: function(expanded) {
-        if (expanded) { loadEndpoint(); input.forceActiveFocus(); }
+        if (expanded) loadEndpoint();
     }
     Component.onCompleted: loadEndpoint()
 
@@ -119,6 +119,14 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 20
         Layout.minimumHeight: Kirigami.Units.gridUnit * 20
         collapseMarginsHint: true
+
+        // put the cursor in the text box whenever the panel opens (Meta+Space)
+        Connections {
+            target: root
+            function onExpandedChanged() { if (root.expanded) focusTimer.restart() }
+        }
+        Timer { id: focusTimer; interval: 50; onTriggered: input.forceActiveFocus(Qt.PopupFocusReason) }
+        Component.onCompleted: focusTimer.restart()
 
         header: PlasmaExtras.PlasmoidHeading {
             RowLayout {
