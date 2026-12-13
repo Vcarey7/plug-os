@@ -7,6 +7,15 @@
         alt: "Plug Store"
   - section:
       title:
+        en: "Plug Apps"
+      subtitle:
+        string:
+          en: "Made by Digital Plug Co."
+      appids:
+        list:
+          - io.github.vcarey7.PlugVoice
+  - section:
+      title:
         en: "Browsers"
       subtitle:
         string:

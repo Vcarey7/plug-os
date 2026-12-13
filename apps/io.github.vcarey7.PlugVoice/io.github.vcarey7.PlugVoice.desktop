@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Plug Voice
+GenericName=Business Phone
+Comment=Calls, texts and voicemail on your business number
+Icon=io.github.vcarey7.PlugVoice
+Exec=plug-voice
+Terminal=false
+Categories=Network;Telephony;Office;
+Keywords=phone;voip;calls;sms;voicemail;business;
+StartupWMClass=PlugVoice

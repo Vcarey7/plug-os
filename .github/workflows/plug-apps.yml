@@ -1,0 +1,71 @@
+# Builds the Plug Apps catalog (a signed Flatpak repository) and publishes it with GitHub Pages:
+#   https://vcarey7.github.io/plug-os/repo/   (remote file: .../plug-apps.flatpakrepo)
+# Each app lives in apps/<app-id>/<app-id>.yml. Signing key: repository secret PLUG_APPS_GPG_KEY.
+name: Plug Apps catalog
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**", ".github/workflows/plug-apps.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: plug-apps, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import signing key
+        env: { PLUG_APPS_GPG_KEY: "${{ secrets.PLUG_APPS_GPG_KEY }}" }
+        run: |
+          if [ -z "$PLUG_APPS_GPG_KEY" ]; then echo "::error::Add the PLUG_APPS_GPG_KEY secret (see apps/README.md)"; exit 1; fi
+          echo "$PLUG_APPS_GPG_KEY" | gpg --batch --import
+          echo "KEYID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')" >> "$GITHUB_ENV"
+      - name: Build apps into the repository
+        run: |
+          set -e
+          mkdir -p site
+          for m in apps/*/*.yml; do
+            echo "::group::$m"
+            flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse --force-clean \
+              --repo=site/repo --gpg-sign="$KEYID" --default-branch=stable "build-$(basename "$m" .yml)" "$m"
+            echo "::endgroup::"
+          done
+          flatpak build-update-repo --gpg-sign="$KEYID" --generate-static-deltas --prune \
+            --title="Plug Apps" --default-branch=stable site/repo
+      - name: Remote file and landing page
+        run: |
+          KEY=$(gpg --export "$KEYID" | base64 -w0)
+          cat > site/plug-apps.flatpakrepo <<EOR
+          [Flatpak Repo]
+          Title=Plug Apps
+          Comment=Apps from Digital Plug Co.
+          Url=https://vcarey7.github.io/plug-os/repo/
+          Homepage=https://github.com/Vcarey7/plug-os
+          Icon=https://vcarey7.github.io/plug-os/plug-apps.png
+          GPGKey=$KEY
+          EOR
+          sed -i 's/^ *//' site/plug-apps.flatpakrepo
+          cp apps/plug-apps.png site/plug-apps.png
+          cat > site/index.html <<'EOH'
+          <!doctype html><meta charset="utf-8"><title>Plug Apps</title>
+          <body style="font-family:sans-serif;background:#120c22;color:#f7f1e1;max-width:640px;margin:4em auto">
+          <h1>Plug Apps</h1><p>The Digital Plug Co. app catalog. It is built into Plug OS (open the Plug Store).</p>
+          <p>Other Linux computers: <code>flatpak remote-add --if-not-exists plug-apps https://vcarey7.github.io/plug-os/plug-apps.flatpakrepo</code></p>
+          </body>
+          EOH
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

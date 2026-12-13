@@ -172,7 +172,16 @@ chmod 0755 /usr/lib/remy/remyd.py /usr/lib/remy/voice.py
 systemctl --global enable remyd.service
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
-### 14. Services
+### 14. Plug Apps catalog (Digital Plug Co. apps, shown first in the Plug Store)
+mkdir -p /etc/flatpak/remotes.d
+if curl -fsSL --retry 3 https://vcarey7.github.io/plug-os/plug-apps.flatpakrepo -o /tmp/plug-apps.flatpakrepo \
+   && grep -q '^GPGKey=' /tmp/plug-apps.flatpakrepo; then
+  install -m 0644 /tmp/plug-apps.flatpakrepo /etc/flatpak/remotes.d/plug-apps.flatpakrepo
+else
+  echo "WARNING: Plug Apps catalog not published yet; skipping its remote"
+fi
+
+### 15. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service
 systemctl enable plug-os-flatpak-sync.service

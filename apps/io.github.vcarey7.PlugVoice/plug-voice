@@ -1,0 +1,9 @@
+#!/bin/sh
+# Plug Voice opens as its own app window, using whichever Chromium-based browser is installed.
+URL="https://plug-voice-theta.vercel.app/app"
+for b in com.google.Chrome com.microsoft.Edge com.brave.Browser org.chromium.Chromium; do
+  if flatpak-spawn --host flatpak info "$b" >/dev/null 2>&1; then
+    exec flatpak-spawn --host flatpak run "$b" --app="$URL" --class=PlugVoice --name=PlugVoice
+  fi
+done
+exec flatpak-spawn --host xdg-open "$URL"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vcarey7.PlugVoice</id>
+  <name>Plug Voice</name>
+  <summary>Calls, texts and voicemail on your business number</summary>
+  <developer id="io.github.vcarey7">
+    <name>Digital Plug Co.</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Plug Voice gives your business a phone number that works on any computer or phone: call, text and check voicemail from one place.</p>
+    <ul>
+      <li>Business numbers for you, your team or your call center</li>
+      <li>Calls and texts from the browser, no desk phone needed</li>
+      <li>Voicemail with written transcripts</li>
+      <li>Community numbers for clients who need a way to be reached</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.vcarey7.PlugVoice.desktop</launchable>
+  <url type="homepage">https://plug-voice-theta.vercel.app</url>
+  <categories><category>Network</category><category>Telephony</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-13"/>
+  </releases>
+</component>
