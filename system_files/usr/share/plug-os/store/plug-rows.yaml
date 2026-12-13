@@ -1,0 +1,59 @@
+  - banner:
+      height: 300
+      image:
+        uri: file:///usr/share/plug-os/store/banner.png
+        fit: fill
+        can-shrink: true
+        alt: "Plug Store"
+  - section:
+      title:
+        en: "Browsers"
+      subtitle:
+        string:
+          en: "Chrome, Edge and Firefox come preinstalled. Pick another any time."
+      appids:
+        list:
+          - com.google.Chrome
+          - com.microsoft.Edge
+          - org.mozilla.firefox
+          - com.brave.Browser
+          - org.chromium.Chromium
+          - io.github.ungoogled_software.ungoogled_chromium
+          - org.torproject.torbrowser-launcher
+  - section:
+      title:
+        en: "Work and Business"
+      subtitle:
+        string:
+          en: "Office, meetings, chat and money"
+      appids:
+        list:
+          - org.onlyoffice.desktopeditors
+          - org.libreoffice.LibreOffice
+          - us.zoom.Zoom
+          - com.github.IsmaelMartinez.teams_for_linux
+          - com.slack.Slack
+          - com.discordapp.Discord
+          - org.signal.Signal
+          - org.telegram.desktop
+          - md.obsidian.Obsidian
+          - com.bitwarden.desktop
+          - org.gnucash.GnuCash
+          - org.mozilla.Thunderbird
+  - section:
+      title:
+        en: "Create"
+      subtitle:
+        string:
+          en: "Design, video, music and streaming"
+      appids:
+        list:
+          - com.obsproject.Studio
+          - org.kde.kdenlive
+          - org.gimp.GIMP
+          - org.kde.krita
+          - org.inkscape.Inkscape
+          - org.blender.Blender
+          - org.audacityteam.Audacity
+          - fm.reaper.Reaper
+          - com.github.tchx84.Flatseal

@@ -104,6 +104,25 @@ if [[ ! -f "$KMA" ]] || ! grep -q 'plug-office.desktop' "$KMA"; then
 fi
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
-### 10. Services
+### 10. Fonts that match Microsoft Office's (Calibri -> Carlito, Cambria -> Caladea; Liberation covers Arial/Times/Courier)
+dnf5 -y install --skip-unavailable google-carlito-fonts google-crosextra-caladea-fonts liberation-fonts
+fc-cache -f >/dev/null 2>&1 || true
+
+### 11. Plug Store (Bazaar, renamed) with Plug Picks on its front page, plus Chrome and Edge preinstalled
+BZD=/usr/share/applications/io.github.kolunmi.Bazaar.desktop
+if [[ -f "$BZD" ]]; then
+  sed -i -e '/^Name\[/d' -e 's/^Name=.*/Name=Plug Store/' -e 's/^Icon=.*/Icon=plug-store/' "$BZD"
+fi
+BZC=/usr/share/ublue-os/bazaar/content.yaml
+if [[ -f "$BZC" ]] && ! grep -q 'plug-os/store' "$BZC"; then
+  awk 'NR==FNR{rows=rows $0 "\n"; next} {print} /^rows:[[:space:]]*$/ && !done {printf "%s", rows; done=1}' \
+      /usr/share/plug-os/store/plug-rows.yaml "$BZC" > /tmp/content.yaml && cp -f /tmp/content.yaml "$BZC"
+fi
+for app in com.google.Chrome com.microsoft.Edge; do
+  if [[ -f "$FPL" ]] && ! grep -qx "$app" "$FPL"; then echo "$app" >> "$FPL"; fi
+done
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+
+### 12. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service
