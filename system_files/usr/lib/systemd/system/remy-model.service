@@ -7,6 +7,7 @@ After=network-online.target ollama.service
 Type=oneshot
 ExecStart=/usr/libexec/remy-model-pull
 Restart=on-failure
+Environment=HOME=/root
 RestartSec=10min
 TimeoutStartSec=6h
 

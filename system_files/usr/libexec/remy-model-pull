@@ -1,10 +1,15 @@
 #!/usr/bin/bash
 # Download Remy's on-device model once (default qwen3:4b, set in /etc/remy/model).
+# Talks to the Ollama service over its local API (the CLI needs a HOME, which system units lack).
 set -u
+API=http://127.0.0.1:11434
 MODEL="$(tr -d '[:space:]' < /etc/remy/model 2>/dev/null)"; MODEL="${MODEL:-qwen3:4b}"
-for i in $(seq 1 60); do ollama list >/dev/null 2>&1 && break; sleep 2; done
-if ollama list 2>/dev/null | awk 'NR>1{print $1}' | grep -qx -e "$MODEL" -e "$MODEL:latest"; then
+for i in $(seq 1 90); do curl -fsS "$API/api/version" >/dev/null 2>&1 && break; sleep 2; done
+if curl -fsS "$API/api/tags" | grep -q "\"name\":\"$MODEL\""; then
   echo "Remy model $MODEL already present"; exit 0
 fi
 echo "Downloading Remy model $MODEL"
-exec ollama pull "$MODEL"
+# stream progress lines into the journal; fail if the final status isn't success
+curl -fsS -N -X POST "$API/api/pull" -d "{\"model\":\"$MODEL\"}" \
+  | grep --line-buffered -oE '"status":"[^"]*"(,"digest":"[^"]{0,19})?|"completed":[0-9]+' \
+  | awk 'NR%200==1 || /success/' | tee /dev/stderr | grep -q '"status":"success"'
