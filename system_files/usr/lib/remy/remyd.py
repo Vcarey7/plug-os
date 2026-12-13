@@ -454,6 +454,20 @@ def local_ready(model):
         return False
 
 
+def local_options():
+    """On machines without a GPU, leave one CPU core for the desktop so it never freezes while
+    Remy thinks, and use a smaller context so the prompt is read faster."""
+    opts = {"num_ctx": 8192}
+    try:
+        gpu = "OLLAMA_VULKAN=1" in open("/run/plug-os/ollama.env").read()
+    except OSError:
+        gpu = False
+    if not gpu:
+        opts["num_ctx"] = 4096
+        opts["num_thread"] = max(1, (os.cpu_count() or 2) - 1)
+    return opts
+
+
 def ask_local(model, messages):
     msgs = []
     for m in messages:
@@ -462,7 +476,8 @@ def ask_local(model, messages):
             m2["tool_calls"] = [{"function": {"name": c["name"], "arguments": c["args"]}} for c in m2["tool_calls"]]
         msgs.append(m2)
     r = http_json(OLLAMA + "/api/chat", {"model": model, "messages": msgs, "tools": tool_specs(),
-                                         "stream": False, "think": False, "options": {"num_ctx": 8192}})
+                                         "stream": False, "think": False, "keep_alive": "30m",
+                                         "options": local_options()}, timeout=900)
     msg = r.get("message", {})
     calls = [{"id": uuid.uuid4().hex[:8], "name": c["function"]["name"],
               "args": c["function"].get("arguments") or {}} for c in (msg.get("tool_calls") or [])]

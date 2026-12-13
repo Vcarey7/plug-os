@@ -57,3 +57,11 @@
 - 2026-12-12 — Phase 2 started: floating centered dock + top bar layout script, plasma-login wallpaper, About-page branding, Bazzite setup app removed from favorites.
 - 2026-12-12 — Phases 2–5 (roadmap as agreed with Vance): Brain Star Map live wallpaper (QML Plasma wallpaper, 12 fps ticker; light software renderer auto-enabled on machines with no NVIDIA/AMD/Intel GPU — VM CPU ~200% → ~33%); Plug terminal banner + image-info; Plug Office (ONLYOFFICE flatpak, Plug icon, default for office files) + Carlito/Caladea/Liberation fonts; Plug Store (Bazaar renamed, Plug Picks rows: Browsers / Work and Business / Create) with Chrome + Edge preinstalled; plug-os-flatpak-sync service installs new default apps on existing machines; Plug menu (favourites, Files/Terminal/Settings names, labelled power buttons) and four workspaces Home/Work/Create/Play with Meta+1..4, Meta+Shift+1..4 and a names strip in a 36px top bar. All verified in the VirtualBox test machine.
 - 2026-12-13 — Phase 6 (Remy) built: remyd per-user service (Ollama qwen3:4b on device, optional OpenRouter with visible cloud badge, 16 PC tools, approval for commands/automations, scheduler for once/daily/weekdays/weekly/interval/login automations), local voice (faster-whisper base.en + Piper lessac, Python 3.13 venv), Remy top-bar panel on Meta+Space, remy-model.service downloads the model after first boot. Logic, approvals, automations and voice tested in the build sandbox; image builds pass (lean Ollama: engine + Vulkan only, ~135 MB instead of 6 GB). NOT yet tested in the VM — laptop went offline.
+
+## 2026-12-13 — Remy end-to-end test in the VirtualBox VM
+- Panel opens on Meta+Space, input focused, shows "On this computer · qwen3:4b".
+- On this VM (4 vCPUs through Hyper-V/NEM, no GPU) a local reply takes many minutes and the
+  desktop stops redrawing while the model runs. Fixes: Ollama now runs at lower CPU/IO priority
+  (Nice=10, CPUWeight=20, IOWeight=20); on machines without a GPU Remy leaves one core free
+  (num_thread = cores-1) and uses a 4K context; model kept loaded 30 min; local timeout 15 min.
+- On real hardware (Arc iGPU via Vulkan) or with the OpenRouter brain this does not apply.
