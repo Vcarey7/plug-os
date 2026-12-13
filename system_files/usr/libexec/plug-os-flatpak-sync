@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# Plug OS: make sure the Plug default apps (from Flathub) are installed system-wide.
+# Runs at boot; only does work when /usr/share/plug-os/flatpaks changed since the last
+# successful run, so an app a user removed on purpose isn't forced back on every boot.
+set -u
+LIST=/usr/share/plug-os/flatpaks
+STAMP=/var/lib/plug-os/flatpak-sync.sha256
+mkdir -p /var/lib/plug-os
+sum="$(sha256sum "$LIST" | cut -d' ' -f1)"
+[[ -f "$STAMP" && "$(cat "$STAMP")" == "$sum" ]] && { echo "Plug apps up to date"; exit 0; }
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+ok=1
+while read -r app; do
+  [[ -z "$app" || "$app" == \#* ]] && continue
+  if flatpak info --system "$app" >/dev/null 2>&1; then echo "have $app"; continue; fi
+  echo "installing $app"
+  flatpak install --system -y --noninteractive flathub "$app" || ok=0
+done < "$LIST"
+if (( ok )); then echo "$sum" > "$STAMP"; else echo "some installs failed; will retry"; exit 1; fi

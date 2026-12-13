@@ -126,3 +126,4 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 ### 12. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service
+systemctl enable plug-os-flatpak-sync.service

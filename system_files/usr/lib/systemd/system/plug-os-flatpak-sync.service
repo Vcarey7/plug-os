@@ -1,0 +1,13 @@
+[Unit]
+Description=Plug OS: install the Plug default apps (Plug Office, Chrome, Edge)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/plug-os-flatpak-sync
+Restart=on-failure
+RestartSec=10min
+
+[Install]
+WantedBy=multi-user.target
