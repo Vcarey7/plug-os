@@ -123,7 +123,35 @@ for app in com.google.Chrome com.microsoft.Edge; do
 done
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
-### 12. Services
+### 12. Plug menu + workspaces (Phase 5)
+# Plain-English names in the menu for the core KDE apps.
+for pair in "org.kde.dolphin:Files" "org.kde.konsole:Terminal" "systemsettings:Settings"; do
+  f="/usr/share/applications/${pair%%:*}.desktop"; n="${pair#*:}"
+  [[ -f "$f" ]] && sed -i -e '/^Name\[en/d' -e "0,/^Name=.*/s//Name=$n/" "$f"
+done
+# Menu favourites for brand-new users.
+cat > "$KFAV" <<'FAVEOF'
+[General]
+Prepend=org.mozilla.firefox.desktop;plug-office.desktop;org.kde.dolphin.desktop;io.github.kolunmi.Bazaar.desktop;com.google.Chrome.desktop;steam.desktop;systemsettings.desktop;org.kde.konsole.desktop;
+IgnoreDefaults=true
+FAVEOF
+# Four named workspaces, one row; Meta+1..4 switches, Meta+Shift+1..4 (stored as Meta+!@#$) sends the window there.
+KW=/etc/xdg/kwinrc
+kwriteconfig6 --file "$KW" --group Desktops --key Number 4
+kwriteconfig6 --file "$KW" --group Desktops --key Rows 1
+n=1; for name in Home Work Create Play; do
+  kwriteconfig6 --file "$KW" --group Desktops --key "Name_$n" "$name"; n=$((n+1))
+done
+kwriteconfig6 --file "$KW" --group Plugins --key desktopchangeosdEnabled true
+KS=/etc/xdg/kglobalshortcutsrc
+SHIFTED=('' '!' '@' '#' '$')   # KDE stores Meta+Shift+<digit> as the shifted symbol
+for n in 1 2 3 4; do
+  kwriteconfig6 --file "$KS" --group kwin --key "Switch to Desktop $n" "Meta+$n,Ctrl+F$n,Switch to Desktop $n"
+  kwriteconfig6 --file "$KS" --group kwin --key "Window to Desktop $n" "Meta+${SHIFTED[$n]},none,Window to Desktop $n"
+  kwriteconfig6 --file "$KS" --group plasmashell --key "activate task manager entry $n" "none,Meta+$n,Activate Task Manager Entry $n"
+done
+
+### 13. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service
 systemctl enable plug-os-flatpak-sync.service
