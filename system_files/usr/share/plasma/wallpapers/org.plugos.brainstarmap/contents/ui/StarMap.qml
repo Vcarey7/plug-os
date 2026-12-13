@@ -1,260 +1,356 @@
-// Plug OS "Brain Star Map" live wallpaper.
-// A brain drawn as a constellation: stars are neurons, faint lines are connections, and
-// golden signals travel the network. Pure QtQuick so it can be previewed outside Plasma.
+// Plug OS "Constellations" live wallpaper.
+// A deep-space sky where stars draw themselves into constellations, one line at a time, hold with a
+// glowing label, then fade while another forms. Moving the mouse links nearby stars to the cursor
+// and wakes the constellation under it. Shooting stars cross now and then.
+//
+// Performance: the sky is painted once; everything that moves is a small item, so machines without
+// a GPU (software renderer) only redraw the small areas that change.
 import QtQuick
 
 Item {
     id: map
-    property url background: ""
     property bool running: true
     property int seed: 1214
-    property real speed: 1.0          // signal speed multiplier
-    property int signalCount: 12
+    property real speed: 1.0              // drawing speed multiplier
+    property int signalCount: 3           // constellations visible at the same time
+    property int fps: 20
+    property var testPointer: null        // previews/tests can set a point here
+    property url background: ""           // unused (kept for compatibility)
 
-    // brain placement (fractions of the screen)
-    readonly property real brainH: Math.min(height * 0.58, width * 0.62 / 1.32)
-    readonly property real brainW: brainH * 1.32
-    readonly property real brainX: width * 0.60 - brainW / 2
-    readonly property real brainY: height * 0.44 - brainH / 2
+    readonly property point pointer: testPointer ? testPointer
+        : (hover.hovered ? hover.point.position : Qt.point(-9999, -9999))
 
-    property var nodes: []            // [{x,y,r,c}] in pixels
-    property var links: []            // [[i,j]]
-    property var adj: []              // adjacency lists
+    HoverHandler { id: hover }
 
-    Rectangle { anchors.fill: parent; color: "#120c22" }
-    Image {
-        anchors.fill: parent
-        source: map.background
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(map.width, map.height)   // decode at screen size, not 4K
-        asynchronous: true
-        opacity: 0.9
-        visible: map.background != ""
-    }
+    // ---------------------------------------------------------------- shapes
+    // Points are in a unit box; edges index into points. gold = brand constellation.
+    readonly property var shapes: [
+        { name: "CASSIOPEIA", code: "CAS-01", at: [0.20, 0.20], size: 0.20,
+          pts: [[0, 0.2], [0.25, 0.8], [0.5, 0.35], [0.75, 0.85], [1, 0.1]], edges: [[0,1],[1,2],[2,3],[3,4]] },
+        { name: "THE PLUG", code: "DPC-00", at: [0.78, 0.22], size: 0.22, gold: true,
+          pts: [[0, 1], [0, 0.38], [0, 0], [0.34, 0], [0.52, 0.19], [0.34, 0.38], [0.66, 0.1], [0.86, 0.1], [0.66, 0.29], [0.86, 0.29]],
+          edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,1],[6,7],[8,9]] },
+        { name: "ORION", code: "ORI-07", at: [0.50, 0.40], size: 0.30,
+          pts: [[0.2, 0.05], [0.8, 0.1], [0.42, 0.5], [0.5, 0.53], [0.58, 0.56], [0.18, 1.0], [0.84, 0.95], [0.5, -0.12]],
+          edges: [[7,0],[7,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]] },
+        { name: "URSA MAJOR", code: "UMA-12", at: [0.27, 0.60], size: 0.26,
+          pts: [[0, 0.3], [0.2, 0.25], [0.38, 0.35], [0.52, 0.5], [0.56, 0.85], [0.86, 0.95], [0.92, 0.58]],
+          edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
+        { name: "CYGNUS", code: "CYG-03", at: [0.72, 0.60], size: 0.22,
+          pts: [[0.5, 0.5], [0.5, 0], [0.5, 1.05], [0.05, 0.38], [0.95, 0.45]], edges: [[1,0],[0,2],[3,0],[0,4]] },
+        { name: "LYRA", code: "LYR-09", at: [0.92, 0.50], size: 0.13,
+          pts: [[0.5, 0], [0.3, 0.4], [0.7, 0.45], [0.25, 0.95], [0.65, 1]], edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]] },
+        { name: "SCORPIUS", code: "SCO-04", at: [0.08, 0.42], size: 0.22,
+          pts: [[0.1, 0], [0.2, 0.15], [0.28, 0.35], [0.3, 0.55], [0.4, 0.75], [0.6, 0.88], [0.8, 0.85], [0.9, 0.7], [0.84, 0.58]],
+          edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]] },
+        { name: "SINE MACULA", code: "SNM-01", at: [0.52, 0.76], size: 0.24, gold: true,
+          pts: [[0, 0.5], [0.17, 0.12], [0.33, 0.5], [0.5, 0.88], [0.67, 0.5], [0.83, 0.12], [1, 0.5]],
+          edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] }
+    ]
 
-    // ---------- geometry ----------
+    property var cons: []        // placed constellations: {name, code, gold, pts:[{x,y}], edges, cx, cy, r}
+    property var field: []       // interactive background stars {x, y}
+    property var cstate: []      // per constellation: {phase, t, drawn, alpha, wait}
+
     function rng(s) { let a = s >>> 0; return function() { a = (a + 0x6D2B79F5) >>> 0; let t = a;
         t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296; } }
-    function ell(u, v, cx, cy, rx, ry) { const a = (u - cx) / rx, b = (v - cy) / ry; return a * a + b * b; }
-    function capsule(u, v, x1, y1, x2, y2, r) {
-        const dx = x2 - x1, dy = y2 - y1; let t = ((u - x1) * dx + (v - y1) * dy) / (dx * dx + dy * dy);
-        t = Math.max(0, Math.min(1, t)); const px = x1 + t * dx - u, py = y1 + t * dy - v;
-        return px * px + py * py <= r * r; }
-    // Side view of a brain in a 1.32 x 1 box, front on the left.
-    function inside(u, v) {
-        const cerebrum = ell(u, v, 0.64, 0.42, 0.62, 0.40) <= 1 && v < 0.70 - 0.10 * Math.max(0, (u - 0.75) / 0.5);
-        const temporal = ell(u, v, 0.56, 0.60, 0.40, 0.18) <= 1;
-        const notch = ell(u, v, 0.90, 0.70, 0.13, 0.09) <= 1;      // gap above the cerebellum
-        const cerebellum = ell(u, v, 1.02, 0.76, 0.21, 0.13) <= 1;
-        const stem = capsule(u, v, 0.84, 0.70, 0.90, 0.98, 0.055);
-        return ((cerebrum || temporal) && !notch) || cerebellum || stem; }
-    function region(u, v) {   // 0 cerebrum, 1 cerebellum, 2 stem
-        if (ell(u, v, 1.02, 0.76, 0.21, 0.13) <= 1 && !(ell(u, v, 0.64, 0.42, 0.62, 0.40) <= 1)) return 1;
-        if (v > 0.80) return 2; return 0; }
-
-    function cortex(u, v) {
-        const cerebrum = ell(u, v, 0.64, 0.42, 0.62, 0.40) <= 1 && v < 0.70 - 0.10 * Math.max(0, (u - 0.75) / 0.5);
-        const temporal = ell(u, v, 0.56, 0.60, 0.40, 0.18) <= 1;
-        return (cerebrum || temporal) && !(ell(u, v, 0.90, 0.70, 0.13, 0.09) <= 1); }
 
     function build() {
-        if (width < 10 || height < 10) return;
-        const R = rng(seed), pts = [], ls = [];
-        const minD = 0.038;
-        function far(u, v, d) { for (let k = 0; k < pts.length; k++) { const p = pts[k];
-            const dx = p.u - u, dy = p.v - v; if (dx * dx + dy * dy < d * d) return false; } return true; }
-        // a chain of stars along a path; consecutive stars are linked ("bright" lines)
-        function chain(path, closed, spacing) {
-            const sp = []; let acc = 0;
-            for (let k = 0; k + 1 < path.length; k++) {
-                const a = path[k], b = path[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-                while (acc <= L) { const t = acc / L; sp.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); acc += spacing; }
-                acc -= L;
-            }
-            let first = -1, prev = -1;
-            for (let k = 0; k < sp.length; k++) {
-                const u = sp[k][0] + (R() - 0.5) * 0.008, v = sp[k][1] + (R() - 0.5) * 0.008;
-                if (!far(u, v, spacing * 0.55)) continue;
-                pts.push({ u: u, v: v, line: true }); const id = pts.length - 1;
-                if (prev >= 0) ls.push([prev, id, 1]); else first = id;
-                prev = id;
-            }
-            if (closed && first >= 0 && prev !== first) ls.push([prev, first, 1]);
+        if (width < 50 || height < 50) return;
+        const unit = Math.min(width, height * 1.6);
+        const out = [];
+        for (let i = 0; i < shapes.length; i++) {
+            const sh = shapes[i], s = sh.size * unit * 0.62;
+            const ox = sh.at[0] * width - s / 2, oy = sh.at[1] * height - s / 2;
+            const pts = sh.pts.map(function(p) { return { x: ox + p[0] * s, y: oy + p[1] * s } });
+            let cx = 0, cy = 0;
+            pts.forEach(function(p) { cx += p.x; cy += p.y });
+            cx /= pts.length; cy /= pts.length;
+            let r = 0;
+            pts.forEach(function(p) { r = Math.max(r, Math.hypot(p.x - cx, p.y - cy)) });
+            let minX = 1e9, maxY = -1e9;
+            pts.forEach(function(p) { minX = Math.min(minX, p.x); maxY = Math.max(maxY, p.y) });
+            out.push({ name: sh.name, code: sh.code, gold: !!sh.gold, pts: pts, edges: sh.edges,
+                       cx: cx, cy: cy, r: r + 30, lx: minX, ly: maxY + 18 });
         }
-        function contour(test, cx, cy, n) {   // trace a shape's outline by casting rays from its centre
-            const out = [];
-            for (let k = 0; k <= n; k++) {
-                const th = k / n * Math.PI * 2; let r = 0;
-                for (let s = 0.002; s < 0.9; s += 0.002) { if (test(cx + Math.cos(th) * s, cy + Math.sin(th) * s)) r = s; }
-                out.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
-            }
-            return out;
-        }
-        // silhouette: cortex, cerebellum, brain stem
-        chain(contour(cortex, 0.62, 0.44, 160), true, 0.034);
-        chain(contour(function(u, v) { return ell(u, v, 1.02, 0.76, 0.21, 0.13) <= 1 && !cortex(u, v); }, 1.03, 0.78, 80), false, 0.032);
-        chain([[0.80, 0.72], [0.83, 0.86], [0.85, 0.99]], false, 0.034);
-        chain([[0.92, 0.88], [0.94, 0.99]], false, 0.034);
-        // folds: lateral fissure, central sulcus, gyri, cerebellum folia
-        const folds = [
-            [[0.26, 0.60], [0.45, 0.54], [0.62, 0.50], [0.78, 0.43], [0.90, 0.36]],
-            [[0.60, 0.04], [0.65, 0.17], [0.61, 0.30], [0.66, 0.44]],
-            [[0.12, 0.27], [0.24, 0.17], [0.38, 0.14], [0.50, 0.20]],
-            [[0.08, 0.44], [0.20, 0.36], [0.34, 0.39], [0.47, 0.30], [0.53, 0.40]],
-            [[0.75, 0.10], [0.84, 0.22], [0.98, 0.20], [1.10, 0.30]],
-            [[0.76, 0.30], [0.92, 0.30], [1.04, 0.40], [1.18, 0.44]],
-            [[0.32, 0.68], [0.50, 0.68], [0.66, 0.62]],
-            [[0.88, 0.72], [1.02, 0.70], [1.16, 0.74]],
-            [[0.90, 0.80], [1.04, 0.80], [1.18, 0.80]]
-        ];
-        for (let f = 0; f < folds.length; f++) chain(folds[f], false, 0.036);
-        const lineCount = pts.length;
-        // scattered interior stars
-        for (let a = 0; a < 8000 && pts.length < lineCount + 110; a++) {
-            const u = R() * 1.32, v = R();
-            if (inside(u, v) && far(u, v, minD * 1.1)) pts.push({ u: u, v: v, line: false });
-        }
-        const ns = [], ad = [];
-        for (let i = 0; i < pts.length; i++) {
-            const p = pts[i], big = R() < 0.10;
-            ns.push({ x: brainX + p.u / 1.32 * brainW, y: brainY + p.v * brainH,
-                      r: (big ? 2.4 : (p.line ? 1.5 : 1.1) + R() * 0.8) * Math.max(1, brainH / 600),
-                      gold: big || R() < (p.line ? 0.35 : 0.2), reg: region(p.u, p.v) });
-            ad.push([]);
-        }
-        for (let k = 0; k < ls.length; k++) { ad[ls[k][0]].push(ls[k][1]); ad[ls[k][1]].push(ls[k][0]); }
-        // faint web: every star reaches out to its nearest neighbours
-        const maxD = minD * 2.2;
-        for (let i = 0; i < pts.length; i++) {
-            const near = [];
-            for (let j = 0; j < pts.length; j++) { if (i === j) continue;
-                const d = Math.hypot(pts[i].u - pts[j].u, pts[i].v - pts[j].v);
-                if (d < maxD) near.push([d, j]); }
-            near.sort(function(a, b) { return a[0] - b[0]; });
-            for (let k = 0; k < Math.min(pts[i].line ? 1 : 3, near.length); k++) { const j = near[k][1];
-                if (ad[i].indexOf(j) < 0) { ad[i].push(j); ad[j].push(i); ls.push([i, j, 0]); } }
-        }
-        nodes = ns; links = ls; adj = ad;
+        const R = rng(seed), f = [];
+        for (let k = 0; k < 220; k++) f.push({ x: R() * width, y: R() * height });
+        const st = [];
+        for (let j = 0; j < out.length; j++) st.push({ phase: 0, t: 0, drawn: 0, alpha: 0, wait: 40 + j * 70 });
+        field = f; cstate = st; cons = out;
         sky.requestPaint();
-        net.requestPaint();
     }
     onWidthChanged: rebuild.restart()
     onHeightChanged: rebuild.restart()
     Timer { id: rebuild; interval: 150; onTriggered: map.build() }
     Component.onCompleted: rebuild.restart()
 
-    // faint extra stars around the brain (painted once)
+    // ---------------------------------------------------------------- static sky (painted once)
     Canvas {
         id: sky
         anchors.fill: parent
         renderStrategy: Canvas.Cooperative
         onPaint: {
             const g = getContext("2d"); g.reset();
-            const R = map.rng(map.seed + 7);
-            // soft nebula behind the brain
-            const cx = map.brainX + map.brainW * 0.5, cy = map.brainY + map.brainH * 0.45;
-            const neb = g.createRadialGradient(cx, cy, 0, cx, cy, map.brainW * 0.75);
-            neb.addColorStop(0, "rgba(120,80,220,0.22)");
-            neb.addColorStop(0.5, "rgba(90,50,170,0.10)");
-            neb.addColorStop(1, "rgba(40,20,80,0)");
-            g.fillStyle = neb; g.fillRect(0, 0, width, height);
+            const W = width, H = height, R = map.rng(map.seed + 3);
+            const bg = g.createLinearGradient(0, 0, W * 0.35, H);
+            bg.addColorStop(0, "#04050d"); bg.addColorStop(0.55, "#0a0a1f"); bg.addColorStop(1, "#140b2b");
+            g.fillStyle = bg; g.fillRect(0, 0, W, H);
+            function nebula(x, y, r, c, a) {
+                const n = g.createRadialGradient(x, y, 0, x, y, r);
+                n.addColorStop(0, "rgba(" + c + "," + a + ")"); n.addColorStop(0.5, "rgba(" + c + "," + a * 0.35 + ")");
+                n.addColorStop(1, "rgba(" + c + ",0)");
+                g.fillStyle = n; g.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+            nebula(W * 0.70, H * 0.30, W * 0.45, "92,52,190", 0.22);
+            nebula(W * 0.22, H * 0.70, W * 0.40, "28,150,190", 0.12);
+            nebula(W * 0.50, H * 0.95, W * 0.50, "120,60,200", 0.14);
+            nebula(W * 0.85, H * 0.80, W * 0.22, "232,180,74", 0.05);
+            // milky-way band of fine dust
+            for (let i = 0; i < 1400; i++) {
+                const t = R(), x = t * W, y = H * (0.85 - 0.6 * t) + (R() - 0.5) * H * 0.22;
+                g.fillStyle = "rgba(200,210,255," + (0.05 + R() * 0.12) + ")";
+                g.fillRect(x, y, 1, 1);
+            }
+            // faint background stars
+            for (let i = 0; i < 700; i++) {
+                const x = R() * W, y = R() * H, r = R() < 0.9 ? 0.6 : 1.1;
+                g.fillStyle = "rgba(220,226,255," + (0.15 + R() * 0.45) + ")";
+                g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+            }
+            // the interactive stars, a little brighter, with a soft halo
+            const F = map.field;
+            for (let i = 0; i < F.length; i++) {
+                const s = F[i], warm = (i % 7) === 0;
+                const col = warm ? "255,214,140" : "200,220,255";
+                const h = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, 5);
+                h.addColorStop(0, "rgba(" + col + ",0.5)"); h.addColorStop(1, "rgba(" + col + ",0)");
+                g.fillStyle = h; g.beginPath(); g.arc(s.x, s.y, 5, 0, Math.PI * 2); g.fill();
+                g.fillStyle = "rgba(" + col + ",0.95)"; g.beginPath(); g.arc(s.x, s.y, 1.2, 0, Math.PI * 2); g.fill();
+            }
+            // constellation stars, always visible (lines come and go)
+            const C = map.cons;
+            for (let j = 0; j < C.length; j++) {
+                const col = C[j].gold ? "255,205,110" : "170,235,255";
+                for (let k = 0; k < C[j].pts.length; k++) {
+                    const p = C[j].pts[k];
+                    const h = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 9);
+                    h.addColorStop(0, "rgba(" + col + ",0.45)"); h.addColorStop(1, "rgba(" + col + ",0)");
+                    g.fillStyle = h; g.beginPath(); g.arc(p.x, p.y, 9, 0, Math.PI * 2); g.fill();
+                    g.fillStyle = "rgba(" + col + ",1)"; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, Math.PI * 2); g.fill();
+                }
+            }
         }
     }
 
-    // the network itself (painted once; animated by the layers above)
-    Canvas {
-        id: net
-        anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
-        onPaint: {
-            const g = getContext("2d"); g.reset();
-            const N = map.nodes, L = map.links;
-            g.lineWidth = Math.max(0.8, map.brainH / 900);
-            for (let k = 0; k < L.length; k++) {
-                const a = N[L[k][0]], b = N[L[k][1]];
-                const warm = a.reg === 1 || b.reg === 1, bright = L[k][2] === 1;
-                g.strokeStyle = bright ? (warm ? "rgba(240,196,100,0.55)" : "rgba(196,170,255,0.55)")
-                                       : (warm ? "rgba(232,182,76,0.14)" : "rgba(170,140,255,0.14)");
-                g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    // ---------------------------------------------------------------- twinkling stars
+    Repeater {
+        id: twinkles
+        model: map.field.length ? 40 : 0
+        delegate: Rectangle {
+            readonly property var s: map.field[(index * 5 + 3) % map.field.length]
+            x: s ? s.x - 2 : 0; y: s ? s.y - 2 : 0
+            width: 4; height: 4; radius: 2
+            color: index % 3 === 0 ? "#ffe2a8" : "#e4ecff"
+            opacity: 0
+        }
+    }
+
+    // ---------------------------------------------------------------- constellations
+    Repeater {
+        id: conItems
+        model: map.cons.length
+        delegate: Item {
+            id: con
+            anchors.fill: parent
+            readonly property var c: map.cons[index]
+            property real drawn: 0        // how many edges are drawn (fractional while drawing)
+            property real alpha: 0
+            readonly property color lineColor: c && c.gold ? "#ffcf6e" : "#8ff0ff"
+            opacity: alpha
+            visible: alpha > 0.01
+
+            Repeater {
+                model: con.c ? con.c.edges.length : 0
+                delegate: Item {
+                    readonly property var a: con.c.pts[con.c.edges[index][0]]
+                    readonly property var b: con.c.pts[con.c.edges[index][1]]
+                    readonly property real len: Math.hypot(b.x - a.x, b.y - a.y)
+                    readonly property real prog: Math.max(0, Math.min(1, con.drawn - index))
+                    x: a.x; y: a.y
+                    rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+                    transformOrigin: Item.TopLeft
+                    visible: prog > 0
+                    Rectangle {   // glow
+                        x: 0; y: -2.5; height: 5; width: parent.len * parent.prog
+                        radius: 2.5; color: con.lineColor; opacity: 0.18
+                    }
+                    Rectangle {   // core line
+                        x: 0; y: -0.6; height: 1.2; width: parent.len * parent.prog
+                        color: con.lineColor; opacity: 0.85
+                    }
+                    Rectangle {   // bright tip while drawing
+                        visible: parent.prog > 0 && parent.prog < 1
+                        x: parent.len * parent.prog - 3; y: -3; width: 6; height: 6; radius: 3
+                        color: "white"
+                    }
+                }
             }
-            for (let i = 0; i < N.length; i++) {
-                const n = N[i], col = n.gold ? "232,182,76" : "200,185,255";
-                const glow = g.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5);
-                glow.addColorStop(0, "rgba(" + col + ",0.55)");
-                glow.addColorStop(1, "rgba(" + col + ",0)");
-                g.fillStyle = glow; g.beginPath(); g.arc(n.x, n.y, n.r * 5, 0, Math.PI * 2); g.fill();
-                g.fillStyle = "rgba(" + col + ",1)";
-                g.beginPath(); g.arc(n.x, n.y, n.r, 0, Math.PI * 2); g.fill();
+            // star rings light up with the lines
+            Repeater {
+                model: con.c ? con.c.pts.length : 0
+                delegate: Rectangle {
+                    readonly property var p: con.c.pts[index]
+                    x: p.x - 6; y: p.y - 6; width: 12; height: 12; radius: 6
+                    color: "transparent"; border.width: 1; border.color: con.lineColor
+                    opacity: 0.55
+                }
+            }
+            // label
+            Column {
+                x: con.c ? con.c.lx : 0
+                y: con.c ? con.c.ly : 0
+                spacing: 1
+                opacity: Math.max(0, Math.min(1, (con.drawn - (con.c ? con.c.edges.length : 0) + 1)))
+                Text {
+                    text: con.c ? con.c.name : ""
+                    color: con.lineColor
+                    font.pixelSize: Math.max(10, map.height * 0.012)
+                    font.letterSpacing: 3
+                    font.weight: Font.Light
+                }
+                Row {
+                    spacing: 6
+                    Rectangle { width: 18; height: 1; color: con.lineColor; opacity: 0.6; anchors.verticalCenter: parent.verticalCenter }
+                    Text {
+                        text: con.c ? con.c.code + " · " + Math.round(con.c.cx) + "," + Math.round(con.c.cy) : ""
+                        color: con.lineColor; opacity: 0.55
+                        font.pixelSize: Math.max(8, map.height * 0.009)
+                        font.family: "monospace"
+                    }
+                }
             }
         }
     }
 
-    // ---------- animation: one low-rate ticker drives everything ----------
-    property int fps: 12
-    property var sigs: []
-    property var flashLevel: []
+    // ---------------------------------------------------------------- mouse links
+    Repeater {
+        id: links
+        model: 10
+        delegate: Item {
+            property real len: 0
+            visible: false
+            transformOrigin: Item.TopLeft
+            Rectangle { x: 0; y: -0.5; height: 1; width: parent.len; color: "#a9f3ff"; opacity: 0.7 }
+            Rectangle { x: parent.len - 4; y: -4; width: 8; height: 8; radius: 4; color: "transparent"; border.color: "#a9f3ff"; border.width: 1 }
+        }
+    }
+    Rectangle {
+        id: cursorRing
+        width: 26; height: 26; radius: 13
+        x: map.pointer.x - 13; y: map.pointer.y - 13
+        color: "transparent"; border.color: "#8ff0ff"; border.width: 1; opacity: 0.35
+        visible: map.pointer.x > -1000
+    }
 
-    function newSignal(sg) {
-        sg.to = Math.floor(Math.random() * nodes.length); sg.hops = 6 + Math.floor(Math.random() * 14);
-        nextHop(sg);
+    // ---------------------------------------------------------------- shooting star
+    Item {
+        id: meteor
+        property real t: -1
+        property real sx: 0; property real sy: 0; property real ang: 0
+        visible: t >= 0 && t <= 1
+        x: sx + Math.cos(ang) * t * map.width * 0.35
+        y: sy + Math.sin(ang) * t * map.width * 0.35
+        rotation: ang * 180 / Math.PI
+        opacity: t < 0.15 ? t / 0.15 : (1 - t)
+        Rectangle {
+            x: -140; y: -1; width: 140; height: 2; radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: "#ffffff" }
+            }
+        }
+        Rectangle { x: -2; y: -2; width: 4; height: 4; radius: 2; color: "white" }
     }
-    function nextHop(sg) {
-        const nb = adj[sg.to]; sg.from = sg.to;
-        if (!nb || nb.length === 0 || sg.hops <= 0) { sg.wait = Math.floor(Math.random() * fps * 2); sg.hops = -1; return; }
-        sg.to = nb[Math.floor(Math.random() * nb.length)]; sg.hops--;
-        const len = Math.hypot(nodes[sg.to].x - nodes[sg.from].x, nodes[sg.to].y - nodes[sg.from].y);
-        sg.t = 0; sg.dt = Math.min(1, 1000 / fps / Math.max(250, len * 14 / speed));
-    }
-    function resetSignals() {
-        const out = [];
-        for (let i = 0; i < signalCount; i++) out.push({ from: 0, to: 0, t: 0, dt: 0, hops: -1, wait: i * 4 });
-        sigs = out; flashLevel = new Array(nodes.length).fill(0);
-    }
-    onNodesChanged: resetSignals()
-    onSignalCountChanged: resetSignals()
 
+    // ---------------------------------------------------------------- one ticker drives everything
+    property int frame: 0
+    property real meteorWait: 200
     Timer {
         interval: Math.round(1000 / map.fps); repeat: true
-        running: map.running && map.nodes.length > 0
-        onTriggered: {
-            const S = map.sigs, F = map.flashLevel;
-            for (let i = 0; i < S.length; i++) {
-                const sg = S[i], it = sigItems.itemAt(i); if (!it) continue;
-                if (sg.hops < 0) { if (sg.wait-- <= 0) map.newSignal(sg); it.visible = false; continue; }
-                sg.t += sg.dt;
-                if (sg.t >= 1) { F[sg.to] = 1; map.nextHop(sg); if (sg.hops < 0) { it.visible = false; continue; } }
-                const a = map.nodes[sg.from], b = map.nodes[sg.to];
-                it.x = a.x + (b.x - a.x) * sg.t; it.y = a.y + (b.y - a.y) * sg.t; it.visible = true;
+        running: map.running && map.cons.length > 0
+        onTriggered: map.tick()
+    }
+
+    function tick() {
+        frame++;
+        const dtSec = 1 / fps, P = pointer, C = cons, S = cstate;
+
+        // twinkle: a few stars flare and fade
+        for (let i = 0; i < twinkles.count; i++) {
+            const it = twinkles.itemAt(i); if (!it) continue;
+            const ph = (frame * 0.05 * (0.6 + (i % 5) * 0.15) + i * 1.7) % (Math.PI * 2);
+            const v = Math.max(0, Math.sin(ph)); it.opacity = v * v * 0.9;
+        }
+
+        // how many are currently showing
+        let showing = 0;
+        for (let j = 0; j < S.length; j++) if (S[j].phase > 0) showing++;
+
+        for (let j = 0; j < C.length; j++) {
+            const s = S[j], c = C[j], item = conItems.itemAt(j); if (!item) continue;
+            const near = Math.hypot(P.x - c.cx, P.y - c.cy) < c.r;
+            if (s.phase === 0) {                                  // waiting
+                s.wait--;
+                if (near || (s.wait <= 0 && showing < signalCount)) { s.phase = 1; s.drawn = 0; showing++; }
+            } else if (s.phase === 1) {                           // drawing lines
+                s.alpha = Math.min(1, s.alpha + dtSec * 3);
+                s.drawn += dtSec * 2.2 * speed * (near ? 2 : 1);
+                if (s.drawn >= c.edges.length + 1) { s.phase = 2; s.t = 0; }
+            } else if (s.phase === 2) {                           // holding
+                s.t += dtSec;
+                if (s.t > 7 && !near) s.phase = 3;
+            } else if (s.phase === 3) {                           // fading
+                s.alpha -= dtSec * 0.6;
+                if (near) { s.phase = 2; s.alpha = 1; s.t = 0; }
+                if (s.alpha <= 0) { s.alpha = 0; s.phase = 0; s.drawn = 0; s.wait = Math.round(fps * (4 + (j * 37 % 9))); }
             }
+            item.alpha = s.alpha;
+            item.drawn = s.drawn;
+        }
+
+        // mouse: link the nearest stars to the cursor
+        const R = Math.min(width, height) * 0.16, near = [];
+        if (P.x > -1000) {
+            const F = field;
             for (let k = 0; k < F.length; k++) {
-                if (F[k] <= 0) continue;
-                const f = flashes.itemAt(k); F[k] = Math.max(0, F[k] - 1.5 / map.fps);
-                if (f) f.opacity = F[k] * 0.75;
+                const d = Math.hypot(F[k].x - P.x, F[k].y - P.y);
+                if (d < R) near.push([d, F[k]]);
             }
+            near.sort(function(a, b) { return a[0] - b[0] });
         }
-    }
-
-    // neurons flash when a signal reaches them
-    Repeater {
-        id: flashes
-        model: map.nodes.length
-        delegate: Rectangle {
-            readonly property var n: map.nodes[index]
-            x: n ? n.x - width / 2 : 0; y: n ? n.y - height / 2 : 0
-            width: (n ? n.r : 2) * 9; height: width; radius: width / 2
-            color: "#ffd98a"; opacity: 0
+        for (let k = 0; k < links.count; k++) {
+            const l = links.itemAt(k); if (!l) continue;
+            if (k < near.length) {
+                const d = near[k][0], s2 = near[k][1];
+                l.x = P.x; l.y = P.y; l.len = d;
+                l.rotation = Math.atan2(s2.y - P.y, s2.x - P.x) * 180 / Math.PI;
+                l.opacity = 0.9 * (1 - d / R);
+                l.visible = true;
+            } else l.visible = false;
         }
-    }
 
-    // travelling signals
-    Repeater {
-        id: sigItems
-        model: map.signalCount
-        delegate: Item {
-            visible: false
-            Rectangle { x: -7; y: -7; width: 14; height: 14; radius: 7; color: "#e8b64c"; opacity: 0.25 }
-            Rectangle { x: -2.5; y: -2.5; width: 5; height: 5; radius: 2.5; color: "#fff3d6" }
+        // shooting star every so often
+        if (meteor.t >= 0) {
+            meteor.t += dtSec * 1.4;
+            if (meteor.t > 1) { meteor.t = -1; meteorWait = fps * (8 + Math.random() * 14); }
+        } else if (--meteorWait <= 0) {
+            meteor.sx = width * (0.1 + Math.random() * 0.6);
+            meteor.sy = height * (0.05 + Math.random() * 0.3);
+            meteor.ang = (20 + Math.random() * 25) * Math.PI / 180;
+            meteor.t = 0;
         }
     }
 }

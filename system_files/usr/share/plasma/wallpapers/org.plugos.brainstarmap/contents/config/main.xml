@@ -5,6 +5,6 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="Speed" type="Double"><default>1.0</default></entry>
-    <entry name="Signals" type="Int"><default>12</default></entry>
+    <entry name="Together" type="Int"><default>3</default></entry>
   </group>
 </kcfg>

@@ -1,12 +1,16 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [{ "Name": "Digital Plug Co." }],
-        "Description": "A living brain drawn in stars, with signals moving through the network",
+        "Authors": [
+            {
+                "Name": "Digital Plug Co."
+            }
+        ],
+        "Description": "A living night sky: stars draw themselves into constellations, and react to your mouse",
         "Id": "org.plugos.brainstarmap",
         "License": "GPL-2.0-or-later",
-        "Name": "Plug Brain Star Map",
-        "Version": "1.0"
+        "Name": "Plug Constellations",
+        "Version": "2.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }
