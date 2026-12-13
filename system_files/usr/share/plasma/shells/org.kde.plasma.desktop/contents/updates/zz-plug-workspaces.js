@@ -6,6 +6,7 @@ const all = panels();
 for (let i = 0; i < all.length; i++) {
     const p = all[i];
     if (p.location !== "top") continue;
+    p.height = 36;   // room for the workspace names
     // 1. Plug menu: favourites grid first, apps as a plain list, labelled power buttons.
     const menus = p.widgets("org.kde.plasma.kickoff");
     for (let k = 0; k < menus.length; k++) {

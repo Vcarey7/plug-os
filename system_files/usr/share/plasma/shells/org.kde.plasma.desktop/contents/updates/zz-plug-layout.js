@@ -39,7 +39,7 @@ for (let i = 0; i < existing.length; ++i) {
 if (!hasTop) {
     const top = new Panel;
     top.location = "top";
-    top.height = 32;
+    top.height = 36;   // tall enough for the workspace names
     top.floating = false;
     top.lengthMode = "fill";
     top.hiding = "none";
