@@ -19,25 +19,21 @@ for (let i = 0; i < all.length; i++) {
         m.writeConfig("switchCategoryOnHover", true);
         m.reloadConfig();
     }
-    // 2. Workspaces strip (Home / Work / Create / Play) next to the tray.
-    if (p.widgets("org.kde.plasma.pager").length === 0) {
-        const pager = p.addWidget("org.kde.plasma.pager");
-        pager.currentConfigGroup = ["General"];
-        pager.writeConfig("displayedText", 1);       // show workspace names
-        pager.writeConfig("showWindowIcons", false);
-        pager.writeConfig("showOnlyCurrentScreen", true);
-        pager.reloadConfig();
-        // move it just before the system tray
-        const ids = p.widgetIds;
-        const tray = p.widgets("org.kde.plasma.systemtray");
-        if (tray.length) {
-            const order = [];
-            for (let j = 0; j < ids.length; j++) {
-                if (ids[j] === pager.id) continue;
-                if (ids[j] === tray[0].id) order.push(pager.id);
-                order.push(ids[j]);
-            }
-            p.widgetIds = order;
-        }
-    }
+    // 2. Workspaces strip (Home / Work / Create / Play) just before the tray and clock.
+    //    widgetIds is read-only, so the tray and clock are re-added after the strip.
+    const old = [].concat(p.widgets("org.kde.plasma.pager"), p.widgets("org.kde.plasma.systemtray"),
+                          p.widgets("org.kde.plasma.digitalclock"));
+    for (let k = 0; k < old.length; k++) old[k].remove();
+    const pager = p.addWidget("org.kde.plasma.pager");
+    pager.currentConfigGroup = ["General"];
+    pager.writeConfig("displayedText", 1);       // show workspace names
+    pager.writeConfig("showWindowIcons", false);
+    pager.writeConfig("showOnlyCurrentScreen", true);
+    pager.reloadConfig();
+    p.addWidget("org.kde.plasma.systemtray");
+    const clock = p.addWidget("org.kde.plasma.digitalclock");
+    clock.currentConfigGroup = ["Appearance"];
+    clock.writeConfig("showDate", true);
+    clock.writeConfig("dateFormat", "shortDate");
+    clock.reloadConfig();
 }
