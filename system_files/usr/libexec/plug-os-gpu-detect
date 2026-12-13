@@ -16,4 +16,6 @@ if [[ "$mode" == auto ]]; then
   done
 fi
 [[ "$mode" == software ]] && echo "QT_QUICK_BACKEND=software" > "$OUT"
+# Remy's local AI: use the GPU through Vulkan when there is a real one.
+if [[ "$mode" == gpu ]]; then echo "OLLAMA_VULKAN=1" > /run/plug-os/ollama.env; else : > /run/plug-os/ollama.env; fi
 echo "plug-os-gpu-detect: desktop renderer = $mode"

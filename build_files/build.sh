@@ -153,16 +153,17 @@ done
 
 ### 13. Remy, the Plug OS assistant (Phase 6)
 # On-device brain: Ollama from Fedora; the model (qwen3:4b by default) downloads after first boot.
-dnf5 -y install ollama python3-pip
-if [[ -f /usr/lib/systemd/system/ollama.service ]]; then
-  systemctl enable ollama.service
-else
+# Only the engine + Vulkan backend: the full "ollama" package drags in ~6 GB of ROCm.
+dnf5 -y install --setopt=install_weak_deps=False ollama-base ollama-vulkan python3.13
+command -v ollama
+if [[ ! -f /usr/lib/systemd/system/ollama.service ]]; then
   install -m 0644 /usr/share/plug-os/remy/ollama.service /usr/lib/systemd/system/ollama.service
-  systemctl enable ollama.service
 fi
+systemctl enable ollama.service
 systemctl enable remy-model.service
 # Voice: speech-to-text (faster-whisper) and text-to-speech (Piper), both on this computer.
-python3 -m venv /usr/lib/remy/venv
+# Python 3.13: the speech libraries don't ship wheels for Fedora 45's default Python yet.
+python3.13 -m venv /usr/lib/remy/venv
 /usr/lib/remy/venv/bin/pip install --no-cache-dir --upgrade pip
 /usr/lib/remy/venv/bin/pip install --no-cache-dir faster-whisper piper-tts
 /usr/lib/remy/venv/bin/python3 -c "import faster_whisper, numpy; print('remy voice deps ok')"
