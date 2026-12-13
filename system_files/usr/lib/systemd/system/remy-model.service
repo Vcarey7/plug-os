@@ -1,0 +1,14 @@
+[Unit]
+Description=Plug OS: download Remy's on-device AI model
+Wants=network-online.target
+After=network-online.target ollama.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/remy-model-pull
+Restart=on-failure
+RestartSec=10min
+TimeoutStartSec=6h
+
+[Install]
+WantedBy=multi-user.target

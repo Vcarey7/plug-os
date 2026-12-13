@@ -1,0 +1,14 @@
+[Unit]
+Description=Remy, the Plug OS assistant
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/remy/remyd.py
+Restart=on-failure
+RestartSec=5
+# apps Remy opens must keep running if Remy restarts
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

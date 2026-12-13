@@ -1,0 +1,15 @@
+# Used only if the ollama package doesn't ship its own unit.
+[Unit]
+Description=Ollama (local AI models for Remy)
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=ollama
+Environment=HOME=/var/lib/ollama OLLAMA_MODELS=/var/lib/ollama/models OLLAMA_HOST=127.0.0.1:11434
+ExecStart=/usr/bin/ollama serve
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

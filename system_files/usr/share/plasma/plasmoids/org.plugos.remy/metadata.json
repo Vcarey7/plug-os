@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Digital Plug Co." }],
+        "Category": "Utilities",
+        "Description": "Talk to Remy, the Plug OS assistant",
+        "Icon": "remy",
+        "Id": "org.plugos.remy",
+        "License": "GPL-2.0-or-later",
+        "Name": "Remy",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

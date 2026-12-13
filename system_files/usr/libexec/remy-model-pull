@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# Download Remy's on-device model once (default qwen3:4b, set in /etc/remy/model).
+set -u
+MODEL="$(tr -d '[:space:]' < /etc/remy/model 2>/dev/null)"; MODEL="${MODEL:-qwen3:4b}"
+for i in $(seq 1 60); do ollama list >/dev/null 2>&1 && break; sleep 2; done
+if ollama list 2>/dev/null | awk 'NR>1{print $1}' | grep -qx -e "$MODEL" -e "$MODEL:latest"; then
+  echo "Remy model $MODEL already present"; exit 0
+fi
+echo "Downloading Remy model $MODEL"
+exec ollama pull "$MODEL"

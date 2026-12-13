@@ -151,7 +151,27 @@ for n in 1 2 3 4; do
   kwriteconfig6 --file "$KS" --group plasmashell --key "activate task manager entry $n" "none,Meta+$n,Activate Task Manager Entry $n"
 done
 
-### 13. Services
+### 13. Remy, the Plug OS assistant (Phase 6)
+# On-device brain: Ollama from Fedora; the model (qwen3:4b by default) downloads after first boot.
+dnf5 -y install ollama python3-pip
+if [[ -f /usr/lib/systemd/system/ollama.service ]]; then
+  systemctl enable ollama.service
+else
+  install -m 0644 /usr/share/plug-os/remy/ollama.service /usr/lib/systemd/system/ollama.service
+  systemctl enable ollama.service
+fi
+systemctl enable remy-model.service
+# Voice: speech-to-text (faster-whisper) and text-to-speech (Piper), both on this computer.
+python3 -m venv /usr/lib/remy/venv
+/usr/lib/remy/venv/bin/pip install --no-cache-dir --upgrade pip
+/usr/lib/remy/venv/bin/pip install --no-cache-dir faster-whisper piper-tts
+/usr/lib/remy/venv/bin/python3 -c "import faster_whisper, numpy; print('remy voice deps ok')"
+chmod 0755 /usr/lib/remy/remyd.py /usr/lib/remy/voice.py
+# The assistant service starts with every desktop session.
+systemctl --global enable remyd.service
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+
+### 14. Services
 systemctl enable podman.socket
 systemctl enable plug-os-gpu-detect.service
 systemctl enable plug-os-flatpak-sync.service
