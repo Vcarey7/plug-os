@@ -497,7 +497,8 @@ def ask_cloud(model, messages, key):
                                         for c in m["tool_calls"]]})
         else:
             msgs.append({"role": m["role"], "content": m["content"]})
-    r = http_json(OPENROUTER + "/chat/completions", {"model": model, "messages": msgs, "tools": tool_specs()},
+    r = http_json(OPENROUTER + "/chat/completions", {"model": model, "messages": msgs, "tools": tool_specs(),
+                                                     "max_tokens": 2048},
                   headers={"Authorization": "Bearer " + key, "HTTP-Referer": "https://github.com/Vcarey7/plug-os",
                            "X-Title": "Remy (Plug OS)"}, timeout=180)
     msg = r["choices"][0]["message"]
