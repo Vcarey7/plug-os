@@ -422,11 +422,11 @@ def describe_call(name, args):
     if name == "run_command":
         return "Run this command:\n" + args.get("command", "")
     if name == "create_automation":
-        steps = "; ".join(f"{s.get('tool')} {json.dumps(s.get('args', {}))}" for s in args.get("steps", []))
+        steps = "; ".join(f"{s.get('tool')} {json.dumps(s.get('args', {}), ensure_ascii=False)}" for s in args.get("steps", []))
         return f"Save automation “{args.get('name')}” — {describe_schedule(args.get('schedule', {}))}: {steps}"
     if name == "delete_automation":
         return f"Delete automation {args.get('id')}"
-    return f"{name} {json.dumps(args)}"
+    return f"{name} {json.dumps(args, ensure_ascii=False)}"
 
 
 # ------------------------------------------------------------------ brains
@@ -645,7 +645,7 @@ def describe_schedule(s):
         return f"every {s.get('every_minutes')} minutes"
     if t == "login":
         return "when you sign in"
-    return json.dumps(s)
+    return json.dumps(s, ensure_ascii=False)
 
 
 def due(a, now):
