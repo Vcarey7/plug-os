@@ -65,3 +65,12 @@
   (Nice=10, CPUWeight=20, IOWeight=20); on machines without a GPU Remy leaves one core free
   (num_thread = cores-1) and uses a 4K context; model kept loaded 30 min; local timeout 15 min.
 - On real hardware (Arc iGPU via Vulkan) or with the OpenRouter brain this does not apply.
+
+## 2026-12-14 — Remy tested end to end with the OpenRouter brain (VM)
+- Fixed: panel never sent messages (add() referenced the list id from outside the panel).
+- Fixed: OpenRouter 402 (no max_tokens → it reserved 131K); now max_tokens 2048.
+- Reminders are urgent notifications (stay until dismissed); replies render markdown; clean action lines.
+- Verified: battery/system info, switch workspace, create_automation with Allow card, reminder fires on time.
+- VM has user-level dev copies that shadow the image: ~/.local/lib/remy/remyd.py +
+  ~/.config/systemd/user/remyd.service.d/dev.conf, ~/.local/share/plasma/plasmoids/org.plugos.remy.
+  Remove them after the VM updates to an image containing these fixes.
