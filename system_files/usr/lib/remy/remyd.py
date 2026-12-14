@@ -324,8 +324,9 @@ def t_lock_screen():
     return "Locked the screen."
 
 
-def t_notify(message, title="Remy"):
-    run(["notify-send", "-a", "Remy", "-i", "remy", title, message])
+def t_notify(message, title="Remy", urgent=False):
+    # Urgent notifications stay on screen until dismissed (used for reminders).
+    run(["notify-send", "-a", "Remy", "-i", "remy"] + (["-u", "critical"] if urgent else []) + [title, message])
     return "Notification shown."
 
 
@@ -678,7 +679,10 @@ def run_automation(a):
         name = st.get("tool")
         # Every step, including any command, was shown to and approved by the user when the
         # automation was saved (create_automation always asks first).
-        out.append(call_tool(name, st.get("args", {})))
+        args = dict(st.get("args", {}))
+        if name == "notify":
+            args["urgent"] = True          # a reminder should stay until it's seen
+        out.append(call_tool(name, args))
     return out
 
 

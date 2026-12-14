@@ -74,7 +74,8 @@ PlasmoidItem {
         if (r.error) { add("system", r.error); return; }
         if (r.heard) add("you", r.heard);
         (r.actions || []).forEach(function(a) {
-            add("action", (a.approved === false ? "✗ " : "✓ ") + a.tool.replace(/_/g, " ") + (a.result ? " — " + a.result : ""));
+            const res = (a.result && String(a.result).trim().charAt(0) !== "{") ? " — " + a.result : "";
+            add("action", (a.approved === false ? "✗ " : "✓ ") + a.tool.replace(/_/g, " ") + res);
         });
         if (r.reply) add("remy", r.reply, r.used === "cloud");
         root.pending = r.pending || null;
@@ -294,6 +295,7 @@ PlasmoidItem {
                                 anchors.centerIn: parent
                                 width: Math.min(implicitWidth, bubble.parent.width * 0.86 - Kirigami.Units.largeSpacing * 2)
                                 wrapMode: Text.Wrap
+                                textFormat: model.role === "remy" ? Text.MarkdownText : Text.PlainText
                                 text: (model.cloud ? "☁ " : "") + model.text
                                 opacity: model.role === "system" ? 0.7 : 1
                                 font.pointSize: model.role === "action" ? Kirigami.Theme.smallFont.pointSize : Kirigami.Theme.defaultFont.pointSize
