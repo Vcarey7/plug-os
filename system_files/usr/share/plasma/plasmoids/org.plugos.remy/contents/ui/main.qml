@@ -67,7 +67,7 @@ PlasmoidItem {
         api("GET", "/automations", null, function(r) { root.automations = r.automations || [] });
     }
 
-    function add(role, text, cloud) { chat.append({ role: role, text: text, cloud: !!cloud }); log.positionViewAtEnd() }
+    function add(role, text, cloud) { chat.append({ role: role, text: text, cloud: !!cloud }) }   // the list scrolls itself (onCountChanged)
 
     function handle(r) {
         root.busy = false;
@@ -264,6 +264,7 @@ PlasmoidItem {
                 ListView {
                     id: log
                     model: chat
+                    onCountChanged: Qt.callLater(positionViewAtEnd)
                     spacing: Kirigami.Units.smallSpacing
                     PlasmaExtras.PlaceholderMessage {
                         anchors.centerIn: parent
