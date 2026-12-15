@@ -74,3 +74,13 @@
 - VM has user-level dev copies that shadow the image: ~/.local/lib/remy/remyd.py +
   ~/.config/systemd/user/remyd.service.d/dev.conf, ~/.local/share/plasma/plasmoids/org.plugos.remy.
   Remove them after the VM updates to an image containing these fixes.
+
+## 2026-12-15 — Plug GPU (AI first)
+- gpu-server/plug-gpu-server.sh + gpu_gate.py: run on any rented GPU; installs Ollama (127.0.0.1 only),
+  pulls a model by VRAM (4B/8B/14B/32B), token gate on :8000 (/api,/v1 only; delete/push/create blocked),
+  https via RunPod proxy or Cloudflare quick tunnel; prints a plug-gpu: code.
+- Plug OS: /usr/lib/plug-gpu/bridge.py (user service, per-user localhost port, streams), /usr/bin/plug-gpu CLI.
+- Remy: GPU brain, preferred in Auto; mode list Auto/GPU/Local/Cloud; "Your GPU" section in settings.
+- Tested end to end with a fake engine (token, blocked paths, streaming, Remy tool call on GPU). Not yet on a real GPU.
+- Also: free NVIDIA cloud brain tried before OpenRouter, with fallback.
+- Next: games streaming (Sunshine/Moonlight) on the same "connect a GPU" idea.
