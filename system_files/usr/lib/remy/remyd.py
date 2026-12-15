@@ -40,6 +40,7 @@ LOG_F = os.path.join(DATA, "remy.log")
 OLLAMA = os.environ.get("REMY_OLLAMA", "http://127.0.0.1:11434")
 OPENROUTER = os.environ.get("REMY_OPENROUTER", "https://openrouter.ai/api/v1")
 NVIDIA = os.environ.get("REMY_NVIDIA", "https://integrate.api.nvidia.com/v1")
+GPU_CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", HOME + "/.config"), "plug-gpu")
 VOICE_PY = os.environ.get("REMY_VOICE", "/usr/lib/remy/venv/bin/python3")
 VOICE_SCRIPT = os.environ.get("REMY_VOICE_SCRIPT", "/usr/lib/remy/voice.py")
 SYSTEM_MODEL_F = "/etc/remy/model"
@@ -49,6 +50,7 @@ DEFAULTS = {
     "local_model": "qwen3:4b",
     "cloud_model": "openrouter/auto",
     "nvidia_model": "mistralai/mistral-large-4-1t-a52b",   # any build.nvidia.com model with tool calling
+    "gpu_model": "",                    # empty = the biggest model on the connected GPU
     "voice_reply": True,
 }
 LOCK = threading.RLock()
@@ -472,6 +474,57 @@ def local_ready(model):
         return False
 
 
+# ------------------------------------------------------------------ your GPU (Plug GPU bridge)
+def gpu_bridge():
+    try:
+        return open(os.path.join(GPU_CONF, "endpoint")).read().strip()
+    except OSError:
+        return f"http://127.0.0.1:{30000 + (os.getuid() % 20000)}"
+
+
+def gpu_connected():
+    return os.path.exists(os.path.join(GPU_CONF, "connection.json"))
+
+
+def gpu_model(s=None):
+    """The model Remy uses on the GPU, or '' when no GPU is connected or it can't be reached."""
+    if not gpu_connected():
+        return ""
+    s = s or settings()
+    try:
+        with urllib.request.urlopen(gpu_bridge() + "/api/tags", timeout=4) as r:
+            tags = json.loads(r.read().decode()).get("models", [])
+    except Exception:
+        return ""
+    names = [t.get("name") for t in tags if t.get("name")]
+    if s.get("gpu_model") in names:
+        return s["gpu_model"]
+    # the largest model is usually the smartest one the GPU was set up for
+    tags = sorted(tags, key=lambda t: t.get("size", 0), reverse=True)
+    return tags[0]["name"] if tags else ""
+
+
+def save_gpu_code(code):
+    import base64
+    code = (code or "").strip()
+    if not code:
+        try:
+            os.remove(os.path.join(GPU_CONF, "connection.json"))
+        except FileNotFoundError:
+            pass
+        return
+    if not code.startswith("plug-gpu:"):
+        raise ValueError("That isn't a Plug GPU code. It should start with plug-gpu:")
+    raw = code[len("plug-gpu:"):]
+    c = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
+    if not str(c.get("url", "")).startswith(("http://", "https://")) or not c.get("token"):
+        raise ValueError("That GPU code is incomplete. Copy the whole line from the GPU server.")
+    os.makedirs(GPU_CONF, mode=0o700, exist_ok=True)
+    fd = os.open(os.path.join(GPU_CONF, "connection.json"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"url": c["url"].rstrip("/"), "token": c["token"]}, f)
+
+
 def local_options():
     """On machines without a GPU, leave one CPU core for the desktop so it never freezes while
     Remy thinks, and use a smaller context so the prompt is read faster."""
@@ -486,16 +539,16 @@ def local_options():
     return opts
 
 
-def ask_local(model, messages):
+def ask_local(model, messages, base=None, options=None):
     msgs = []
     for m in messages:
         m2 = {k: v for k, v in m.items() if k in ("role", "content", "tool_calls")}
         if m2.get("tool_calls"):
             m2["tool_calls"] = [{"function": {"name": c["name"], "arguments": c["args"]}} for c in m2["tool_calls"]]
         msgs.append(m2)
-    r = http_json(OLLAMA + "/api/chat", {"model": model, "messages": msgs, "tools": tool_specs(),
-                                         "stream": False, "think": False, "keep_alive": "30m",
-                                         "options": local_options()}, timeout=900)
+    r = http_json((base or OLLAMA) + "/api/chat", {"model": model, "messages": msgs, "tools": tool_specs(),
+                                                   "stream": False, "think": False, "keep_alive": "30m",
+                                                   "options": options or local_options()}, timeout=900)
     msg = r.get("message", {})
     calls = [{"id": uuid.uuid4().hex[:8], "name": c["function"]["name"],
               "args": c["function"].get("arguments") or {}} for c in (msg.get("tool_calls") or [])]
@@ -555,6 +608,12 @@ HEAVY = re.compile(r"\b(research|essay|write (me )?a|business plan|analy[sz]e|su
 
 def pick_brain(text, mode):
     s = settings()
+    if mode in ("auto", "gpu"):
+        gm = gpu_model(s)
+        if gm:
+            return "gpu", dict(s, gpu_model=gm)
+        if mode == "gpu":
+            return "none", s
     key = cloud_key()
     local_ok = local_ready(s["local_model"])
     if mode == "cloud":
@@ -594,6 +653,9 @@ class Conversation:
             return self.loop(brain, s)
 
     def no_brain_message(self, mode, s):
+        if mode == "gpu":
+            return ("GPU mode needs a connected GPU server that's switched on. Paste your GPU code in Remy's settings, "
+                    "or check the server is running.")
         if mode == "cloud":
             return "Cloud mode needs a cloud brain. Add a free NVIDIA key or an OpenRouter key in Remy's settings (the gear)."
         return (f"My on-device brain ({s['local_model']}) is still downloading or the AI service isn't running yet. "
@@ -604,7 +666,12 @@ class Conversation:
         while rounds < 6:
             rounds += 1
             try:
-                if brain == "local":
+                if brain == "gpu":
+                    if not s.get("gpu_model") or s["gpu_model"] == settings().get("gpu_model") == "":
+                        s = dict(s, gpu_model=gpu_model(s))
+                    text, calls = ask_local(s["gpu_model"], [self.system()] + self.messages,
+                                            base=gpu_bridge(), options={"num_ctx": 16384})
+                elif brain == "local":
                     text, calls = ask_local(s["local_model"], [self.system()] + self.messages)
                 else:
                     text, calls, provider = ask_cloud_any([self.system()] + self.messages, s)
@@ -814,6 +881,7 @@ def status():
     return {"mode": s["mode"], "local_model": s["local_model"], "local_ready": local_ready(s["local_model"]),
             "cloud_model": s["cloud_model"], "cloud_configured": bool(cloud_key()),
             "nvidia_model": s["nvidia_model"], "cloud_brains": [p["name"] for p in cloud_providers(s)],
+            "gpu_connected": gpu_connected(), "gpu_model": gpu_model(s),
             "voice": bool(VOICE.available()), "voice_reply": s["voice_reply"],
             "pending": CONVO.pending_view(), "automations": len(jload(AUTOS_F, []))}
 
@@ -868,7 +936,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send({"ok": True})
             if self.path == "/settings":
                 s = jload(SETTINGS_F, {})
-                for k in ("mode", "local_model", "cloud_model", "nvidia_model", "voice_reply"):
+                if "gpu_code" in b:
+                    try:
+                        save_gpu_code(b["gpu_code"])
+                    except (ValueError, json.JSONDecodeError, Exception) as e:
+                        return self.send({"error": str(e) if isinstance(e, ValueError) else "That GPU code isn't valid."})
+                for k in ("mode", "local_model", "cloud_model", "nvidia_model", "gpu_model", "voice_reply"):
                     if k in b:
                         s[k] = b[k]
                 jsave(SETTINGS_F, s)

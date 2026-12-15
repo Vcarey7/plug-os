@@ -1,0 +1,10 @@
+[Unit]
+Description=Plug GPU bridge (connects apps to your GPU server)
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/plug-gpu/bridge.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

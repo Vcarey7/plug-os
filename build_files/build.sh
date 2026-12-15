@@ -170,6 +170,7 @@ python3.13 -m venv /usr/lib/remy/venv
 chmod 0755 /usr/lib/remy/remyd.py /usr/lib/remy/voice.py
 # The assistant service starts with every desktop session.
 systemctl --global enable remyd.service
+systemctl --global enable plug-gpu-bridge.service   # Plug GPU: makes a connected GPU server look local
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
 ### 14. Plug Apps catalog (Digital Plug Co. apps, shown first in the Plug Store)

@@ -143,6 +143,8 @@ PlasmoidItem {
                         opacity: 0.75
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                         text: !root.status.mode ? "Starting…"
+                            : root.status.gpu_model ? "On your GPU · " + root.status.gpu_model
+                              + ((root.status.cloud_brains || []).length ? " · cloud: " + root.status.cloud_brains.join(", ") : "")
                             : (root.status.local_ready ? "On this computer · " + root.status.local_model
                                                        : "Getting my on-device brain ready…")
                               + ((root.status.cloud_brains || []).length ? " · cloud: " + root.status.cloud_brains.join(", ") : "")
@@ -150,12 +152,12 @@ PlasmoidItem {
                 }
                 PC.ComboBox {
                     id: modeBox
-                    model: ["Auto", "Local", "Cloud"]
-                    currentIndex: ["auto", "local", "cloud"].indexOf(root.status.mode || "auto")
+                    model: ["Auto", "GPU", "Local", "Cloud"]
+                    currentIndex: ["auto", "gpu", "local", "cloud"].indexOf(root.status.mode || "auto")
                     onActivated: function(i) {
-                        api("POST", "/settings", { mode: ["auto", "local", "cloud"][i] }, function(r) { if (!r.error) root.status = r });
+                        api("POST", "/settings", { mode: ["auto", "gpu", "local", "cloud"][i] }, function(r) { if (!r.error) root.status = r });
                     }
-                    PC.ToolTip.text: "Auto uses this computer and calls the cloud only for big jobs"
+                    PC.ToolTip.text: "Auto uses your GPU if one is connected, otherwise this computer, and the cloud for big jobs"
                     PC.ToolTip.visible: hovered
                 }
                 PC.ToolButton {
@@ -183,6 +185,36 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
+                PlasmaExtras.Heading { level: 4; text: "Your GPU" }
+                PC.Label {
+                    Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
+                    text: root.status.gpu_model ? "Connected · Remy thinks on your GPU with " + root.status.gpu_model + "."
+                        : root.status.gpu_connected ? "A GPU is saved, but it isn't answering. Is the server switched on?"
+                        : "Rent a GPU server, run the Plug GPU setup on it, and paste the code it prints here. Remy will think on it first."
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    PC.TextField {
+                        id: gpuCodeField
+                        Layout.fillWidth: true
+                        echoMode: TextInput.Password
+                        placeholderText: root.status.gpu_connected ? "Paste a new code to replace it" : "plug-gpu:…"
+                    }
+                    PC.Button {
+                        text: "Connect"
+                        enabled: gpuCodeField.text.trim().length > 0
+                        onClicked: api("POST", "/settings", { gpu_code: gpuCodeField.text.trim() }, function(r) {
+                            gpuCodeField.text = "";
+                            if (r.error) add("system", r.error); else { root.status = r; add("system", r.gpu_model ? "GPU connected: " + r.gpu_model + "." : "GPU saved. It isn't answering yet.") }
+                        })
+                    }
+                    PC.Button {
+                        text: "Disconnect"
+                        visible: !!root.status.gpu_connected
+                        onClicked: api("POST", "/settings", { gpu_code: "" }, function(r) { if (!r.error) root.status = r })
+                    }
+                }
+                Kirigami.Separator { Layout.fillWidth: true }
                 PlasmaExtras.Heading { level: 4; text: "Free cloud brain (NVIDIA)" }
                 PC.Label {
                     Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
