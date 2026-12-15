@@ -94,7 +94,19 @@
 - Panel settings now tabs: Brains | Skills | Automations.
 - Tested with a scripted brain: save, use, correct→update, install from GitHub, turn off, decline, path escape blocked.
 
-## 2026-12-15 — NerdTV app (Vance's pick: Claude's React design)
+## 2026-12-15 — NerdTV app, Netlify version (replaces the first pick)
+- Vance meant the NerdTV first deployed to nerdtv-app.netlify.app (Home/Live/Watch/Music/My Stuff), not the
+  React NerdTV.jsx shipped earlier. web/nerdtv is now that app, rebuilt as clean source from the deployed
+  bundle (same CSS, byte-identical build hash): React + react-router (hash routes) + idb-keyval + hls.js.
+- Catalog swapped to free-to-stream sources: the Google sample-video bucket it used now returns 403.
+  4 Blender open movies (CC BY, credited) + the 14 rights-review classics (silent ones forced muted),
+  all from the Internet Archive. Durations measured with ffprobe so the scheduled channels stay in sync.
+- Live: 5 scheduled channels (Open Movies, Sci-Fi 24/7, Animation Station, Cartoon Vault, Silent Cinema),
+  NASA TV and Apple BipBop (the Akamai test stream is dead), uploads channel 8, M3U import from 20.
+- Checked in Chromium: every page renders with no console errors; Live joined Tears of Steel mid-program
+  on the shared clock; A Trip to the Moon plays muted.
+
+## 2026-12-15 — NerdTV app (earlier: Claude's React design, now replaced)
 - web/nerdtv: React/Vite NerdTV (Bebas Neue, NerdTV red, channel tabs, $PLUG preview), finished:
   14 public-domain classics from the rights review play from the exact reviewed Internet Archive copies
   (silent ones muted), Originals as "Coming soon", real player, Continue watching, My List, advisories.

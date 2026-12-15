@@ -1,15 +1,26 @@
 # NerdTV (Plug OS app)
 
-The NerdTV streaming app: React + Vite, the Bebas Neue / NerdTV red design.
+NerdTV's streaming app: Home, Live TV with a channel guide, Watch, Music and My Stuff.
+This is the version first deployed to nerdtv-app.netlify.app, rebuilt as clean source with a
+free-to-stream catalog.
 
-- **Classics**: 14 public-domain films (1894–1930) from the NerdTV rights review
-  (`Vcarey7/nerdtv-player` → `catalog/RIGHTS-PD-BATCH-2026-11.md`), streamed from the exact Internet
-  Archive copies that were reviewed. Silent films play muted. Titles still marked "needs more research"
-  are left out. Not legal advice: counsel signs off before paid marketing.
-- **Originals**: NerdTV shows, shown as "Coming soon" until an episode file exists (set `videoUrl`).
-- Continue watching and My List are saved on the device. The $PLUG wallet is a preview until wagmi +
-  WalletConnect are wired in.
+## What plays
+- **Open movies**: Sintel, Tears of Steel, Big Buck Bunny, Elephants Dream (Blender Foundation, Creative Commons Attribution; the credit shows on each title).
+- **Classics**: 14 films from the NerdTV public-domain rights review (Nov 2026 batch). Silent films always play muted.
+- **Live TV**: five scheduled channels on a shared clock (everyone sees the same thing), plus NASA TV and Apple's test stream. You can import more channels from an M3U playlist.
+- **Music**: SoundHelix demo tracks, with a queue, shuffle, repeat, playlists and a sleep timer.
+- **Your uploads**: drop video, audio and subtitles in My Stuff. They stay in the browser (IndexedDB) and also become channel 8, "My Uploads TV".
 
-Build: `npm ci && npm run build`. The Plug Apps workflow builds it and publishes it to
-https://vcarey7.github.io/plug-os/nerdtv/ ; the Plug OS app (apps/io.github.vcarey7.NerdTV) opens that page
-in its own window. To swap the catalog for a live feed, build with `VITE_CONTENT_URL=<json url>`.
+Videos stream from the Internet Archive. Durations in `src/data.js` are exact, because the scheduled channels depend on them.
+
+## Build
+    npm ci && npm run build      # output in dist/, works from any folder (base './', hash routes)
+
+The Plug Apps workflow builds this into https://vcarey7.github.io/plug-os/nerdtv/, which the
+`io.github.vcarey7.NerdTV` app opens.
+
+## Layout
+- `src/data.js`: catalog, channels, schedule, music
+- `src/store.jsx`: uploads, saved lists, music player
+- `src/components/Player.jsx`: the video player (MP4 + HLS, subtitles, shortcuts)
+- `src/pages/`: Home, Live, Browse, Watch, Music, Library, Search

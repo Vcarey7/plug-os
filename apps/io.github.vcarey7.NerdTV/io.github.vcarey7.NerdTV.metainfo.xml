@@ -7,8 +7,8 @@
   <project_license>LicenseRef-proprietary</project_license>
   <developer id="io.github.vcarey7"><name>Digital Plug Co.</name></developer>
   <description>
-    <p>NerdTV is the streaming network from Digital Plug Co. Watch restored public-domain classics from 1894 to 1930, from A Trip to the Moon to the first sound cartoons, and get ready for NerdTV Originals.</p>
-    <p>Continue watching and My List are saved on your computer.</p>
+    <p>NerdTV is the streaming network from Digital Plug Co. Watch open movies like Sintel and Tears of Steel, restored public-domain classics from 1894 to 1930, and live TV with a channel guide.</p>
+    <p>Listen to music with playlists and a sleep timer, and add your own videos, music and subtitles. Your uploads, Continue watching and My List stay on your computer.</p>
   </description>
   <launchable type="desktop-id">io.github.vcarey7.NerdTV.desktop</launchable>
   <url type="homepage">https://vcarey7.github.io/plug-os/nerdtv/</url>

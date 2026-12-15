@@ -1,4 +1,4 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-// base './' so the build works from any folder (GitHub Pages /plug-os/nerdtv/ or a local file)
-export default defineConfig({ plugins: [react()], base: './' });
+// base './' so one build works anywhere: GitHub Pages (/plug-os/nerdtv/), Netlify, or a local folder.
+export default defineConfig({ plugins: [react()], base: './', build: { chunkSizeWarningLimit: 700 } });
