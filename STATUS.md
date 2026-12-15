@@ -97,7 +97,7 @@
 ## 2026-12-15 — NerdTV app, Netlify version (replaces the first pick)
 - Vance meant the NerdTV first deployed to nerdtv-app.netlify.app (Home/Live/Watch/Music/My Stuff), not the
   React NerdTV.jsx shipped earlier. web/nerdtv is now that app, rebuilt as clean source from the deployed
-  bundle (same CSS, byte-identical build hash): React + react-router (hash routes) + idb-keyval + hls.js.
+  bundle (its stylesheet unchanged, plus a few added rules): React + react-router (hash routes) + idb-keyval + hls.js.
 - Catalog swapped to free-to-stream sources: the Google sample-video bucket it used now returns 403.
   4 Blender open movies (CC BY, credited) + the 14 rights-review classics (silent ones forced muted),
   all from the Internet Archive. Durations measured with ffprobe so the scheduled channels stay in sync.
