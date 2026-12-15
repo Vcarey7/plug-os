@@ -18,4 +18,10 @@ fi
 [[ "$mode" == software ]] && echo "QT_QUICK_BACKEND=software" > "$OUT"
 # Remy's local AI: use the GPU through Vulkan when there is a real one.
 if [[ "$mode" == gpu ]]; then echo "OLLAMA_VULKAN=1" > /run/plug-os/ollama.env; else : > /run/plug-os/ollama.env; fi
+# Virtual machines and cloud computers must never go to sleep: they can't be woken up again
+# (the screen stays black and the mouse does nothing). Real PCs and laptops keep normal sleep.
+if systemd-detect-virt -q; then
+  systemctl mask --runtime sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target >/dev/null 2>&1 || true
+  echo "plug-os-gpu-detect: virtual machine ($(systemd-detect-virt)) — sleep disabled"
+fi
 echo "plug-os-gpu-detect: desktop renderer = $mode"
