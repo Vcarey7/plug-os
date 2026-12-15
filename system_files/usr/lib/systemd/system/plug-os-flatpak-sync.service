@@ -1,5 +1,5 @@
 [Unit]
-Description=Plug OS: install the Plug default apps (Plug Office, Chrome, Edge)
+Description=Plug OS: install the Plug default apps (Plug Office, Chrome, Edge, NerdTV)
 Wants=network-online.target
 After=network-online.target
 

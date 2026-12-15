@@ -93,3 +93,12 @@
   installs from a GitHub folder or a SKILL.md link (files saved non-executable; scripts still go through run_command).
 - Panel settings now tabs: Brains | Skills | Automations.
 - Tested with a scripted brain: save, use, correct→update, install from GitHub, turn off, decline, path escape blocked.
+
+## 2026-12-15 — NerdTV app (Vance's pick: Claude's React design)
+- web/nerdtv: React/Vite NerdTV (Bebas Neue, NerdTV red, channel tabs, $PLUG preview), finished:
+  14 public-domain classics from the rights review play from the exact reviewed Internet Archive copies
+  (silent ones muted), Originals as "Coming soon", real player, Continue watching, My List, advisories.
+- Published by the Plug Apps workflow to https://vcarey7.github.io/plug-os/nerdtv/ ; Flatpak
+  io.github.vcarey7.NerdTV opens it in an app window; in the Plug Store "Plug Apps" row; preinstalled via
+  plug-os-flatpak-sync (now supports remote:app-id lines).
+- The live Railway player (Vcarey7/nerdtv-player) returned "Application not found" on 2026-12-15.

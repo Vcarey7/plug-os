@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vcarey7.NerdTV</id>
+  <name>NerdTV</name>
+  <summary>Classic films and NerdTV Originals</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <developer id="io.github.vcarey7"><name>Digital Plug Co.</name></developer>
+  <description>
+    <p>NerdTV is the streaming network from Digital Plug Co. Watch restored public-domain classics from 1894 to 1930, from A Trip to the Moon to the first sound cartoons, and get ready for NerdTV Originals.</p>
+    <p>Continue watching and My List are saved on your computer.</p>
+  </description>
+  <launchable type="desktop-id">io.github.vcarey7.NerdTV.desktop</launchable>
+  <url type="homepage">https://vcarey7.github.io/plug-os/nerdtv/</url>
+  <content_rating type="oars-1.1"><content_attribute id="violence-cartoon">mild</content_attribute><content_attribute id="violence-fantasy">mild</content_attribute></content_rating>
+  <releases><release version="1.2.0" date="2026-12-15"/></releases>
+</component>

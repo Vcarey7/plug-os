@@ -5,7 +5,7 @@ name: Plug Apps catalog
 on:
   push:
     branches: [main]
-    paths: ["apps/**", ".github/workflows/plug-apps.yml"]
+    paths: ["apps/**", "web/**", ".github/workflows/plug-apps.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +39,12 @@ jobs:
           done
           flatpak build-update-repo --gpg-sign="$KEYID" --generate-static-deltas --prune \
             --title="Plug Apps" --default-branch=stable site/repo
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build NerdTV web app
+        run: |
+          cd web/nerdtv && npm ci --no-audit --no-fund && npm run build
+          mkdir -p ../../site/nerdtv && cp -r dist/. ../../site/nerdtv/
       - name: Remote file and landing page
         run: |
           KEY=$(gpg --export "$KEYID" | base64 -w0)

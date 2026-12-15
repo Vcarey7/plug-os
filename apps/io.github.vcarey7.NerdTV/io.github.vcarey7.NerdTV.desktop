@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NerdTV
+GenericName=Streaming TV
+Comment=Classic films and NerdTV Originals
+Exec=nerdtv
+Icon=io.github.vcarey7.NerdTV
+Categories=AudioVideo;Video;Player;
+Keywords=tv;movies;streaming;anime;horror;classics;
+StartupWMClass=NerdTV
