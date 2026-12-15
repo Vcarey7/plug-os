@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
-import { UPLOAD_CATEGORIES } from '../data.js';
+import { uploadCategories } from '../data.js';
 import { fileSize, length } from '../lib/format.js';
 import { Card, Empty, Thumb } from '../components/Media.jsx';
 
 export default function Library() {
-  const { uploads, addFiles, busy, updateUpload, removeUpload, addSubtitle, watchlist, findMedia, music } = useStore();
+  const { categories, uploads, addFiles, busy, updateUpload, removeUpload, addSubtitle, watchlist, findMedia, music } = useStore();
   const [tab, setTab] = useState('upload');
   const [over, setOver] = useState(false);
   const [space, setSpace] = useState(null);
@@ -88,7 +88,7 @@ export default function Library() {
                       {u.kind === 'video' && (
                         <>
                           <select value={u.category} onChange={(e) => updateUpload(u.id, { category: e.target.value })} aria-label="Category">
-                            {UPLOAD_CATEGORIES.map((c) => (
+                            {uploadCategories(categories).map((c) => (
                               <option key={c}>{c}</option>
                             ))}
                           </select>

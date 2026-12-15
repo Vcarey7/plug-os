@@ -109,8 +109,11 @@ export default function Home() {
         <Row title="Sci-Fi & Fantasy">
           {[...inCategory('Sci-Fi'), ...inCategory('Fantasy')].map((v) => <Card key={v.id} item={v} />)}
         </Row>
-        <Row title="Classic cartoons · 1914–1930">
+        <Row title="Classic cartoons">
           {inCategory('Classic Cartoons').map((v) => <Card key={v.id} item={v} />)}
+        </Row>
+        <Row title="Classic films">
+          {inCategory('Classic Films').map((v) => <Card key={v.id} item={v} />)}
         </Row>
         <Row title="The silent era">
           {inCategory('Silent Era').map((v) => <Card key={v.id} item={v} />)}

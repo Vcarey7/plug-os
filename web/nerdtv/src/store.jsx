@@ -2,7 +2,7 @@
 // toasts, the channel list and the music player that keeps playing while you browse.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { get, set, del } from 'idb-keyval';
-import { VIDEOS, TRACKS, CHANNELS } from './data.js';
+import { BUILT_IN_CATALOG, loadCatalog } from './data.js';
 import { uid } from './lib/format.js';
 
 const Store = createContext(null);
@@ -183,9 +183,13 @@ export function StoreProvider({ children }) {
     [uploads],
   );
 
-  // ---- Catalog ----
-  const videos = useMemo(() => [...VIDEOS, ...uploads.filter((u) => u.kind === 'video')], [uploads]);
-  const tracks = useMemo(() => [...TRACKS, ...uploads.filter((u) => u.kind === 'audio')], [uploads]);
+  // ---- Catalog: the built-in copy first, then the published feed when it arrives ----
+  const [catalog, setCatalog] = useState(BUILT_IN_CATALOG);
+  useEffect(() => {
+    loadCatalog().then((c) => c && setCatalog(c));
+  }, []);
+  const videos = useMemo(() => [...catalog.videos, ...uploads.filter((u) => u.kind === 'video')], [catalog, uploads]);
+  const tracks = useMemo(() => [...catalog.tracks, ...uploads.filter((u) => u.kind === 'audio')], [catalog, uploads]);
   const findMedia = useCallback((id) => videos.find((v) => v.id === id) || tracks.find((t) => t.id === id), [videos, tracks]);
 
   // ---- Saved lists ----
@@ -240,17 +244,17 @@ export function StoreProvider({ children }) {
   );
   const deletePlaylist = useCallback((pid) => setPlaylists((p) => p.filter((l) => l.id !== pid)), [setPlaylists]);
 
-  // Your uploads become channel 8, and imported M3U channels start at 20.
+  // Your uploads become channel 9, and imported M3U channels start at 20.
   const channels = useMemo(() => {
-    const list = [...CHANNELS];
+    const list = [...catalog.channels];
     const mine = uploads.filter((u) => u.kind === 'video' && u.duration > 5);
     if (mine.length)
-      list.push({ id: 'c-mine', num: 8, name: 'My Uploads TV', type: 'sim', color: '#ff7ad9', tag: 'Yours', offset: 0, items: mine });
+      list.push({ id: 'c-mine', num: 9, name: 'My Uploads TV', type: 'sim', color: '#ff7ad9', tag: 'Yours', offset: 0, items: mine });
     customChannels.forEach((c, i) =>
       list.push({ ...c, num: 20 + i, type: 'hls', color: '#7fd1ff', tag: c.group || 'Imported', custom: true }),
     );
     return list;
-  }, [uploads, customChannels]);
+  }, [catalog, uploads, customChannels]);
 
   // ---- Music player ----
   const audio = useRef(null);
@@ -403,7 +407,7 @@ export function StoreProvider({ children }) {
 
   const value = {
     ready, uploads, addFiles, addSubtitle, updateUpload, removeUpload, busy, notify, toast,
-    videos, tracks, channels, findMedia,
+    videos, tracks, channels, findMedia, categories: catalog.categories,
     progress, setProgress, clearProgress, watchlist, toggleList, favChannels, toggleFavChannel,
     customChannels, addCustomChannels, removeCustomChannel, liked, toggleLike,
     playlists, createPlaylist, addToPlaylist, removeFromPlaylist, deletePlaylist, prefs, setPrefs,

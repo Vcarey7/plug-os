@@ -1,0 +1,811 @@
+{
+ "version": 1,
+ "about": "NerdTV catalog. Open movies are Blender Foundation films (Creative Commons Attribution). Classics come from the NerdTV public-domain rights review (cleared-pending-counsel; research, not legal clearance). Silent films play muted. Durations are exact seconds: scheduled channels depend on them.",
+ "videos": [
+  {
+   "id": "sintel",
+   "title": "Sintel",
+   "category": "Fantasy",
+   "year": 2010,
+   "duration": 888,
+   "featured": true,
+   "desc": "A lone warrior searches a harsh world for the small dragon she once befriended. A Blender Foundation open movie.",
+   "src": "https://archive.org/download/Sintel/sintel-2048-stereo.mp4",
+   "thumb": "stills/sintel.jpg",
+   "credit": "Blender Foundation · CC BY 3.0",
+   "tags": [
+    "animation",
+    "open movie"
+   ],
+   "ia": "Sintel",
+   "iaFile": "sintel-2048-stereo.mp4"
+  },
+  {
+   "id": "tearsofsteel",
+   "title": "Tears of Steel",
+   "category": "Sci-Fi",
+   "year": 2012,
+   "duration": 734,
+   "featured": true,
+   "desc": "A band of scientists and soldiers try to save the world from killer robots in an Amsterdam of the near future.",
+   "src": "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4",
+   "thumb": "stills/tears-of-steel.jpg",
+   "credit": "Blender Foundation · CC BY 3.0",
+   "tags": [
+    "live action",
+    "vfx",
+    "open movie"
+   ],
+   "ia": "Tears-of-Steel",
+   "iaFile": "tears_of_steel_720p.mp4"
+  },
+  {
+   "id": "bigbuckbunny",
+   "title": "Big Buck Bunny",
+   "category": "Animation",
+   "year": 2008,
+   "duration": 596,
+   "featured": true,
+   "desc": "A giant, gentle rabbit takes revenge on three bullying rodents. The classic Blender open movie.",
+   "src": "https://archive.org/download/BigBuckBunny_124/Content%2Fbig_buck_bunny_720p_surround.mp4",
+   "thumb": "stills/big-buck-bunny.jpg",
+   "credit": "Blender Foundation · CC BY 3.0",
+   "tags": [
+    "animation",
+    "comedy",
+    "open movie"
+   ],
+   "ia": "BigBuckBunny_124",
+   "iaFile": "Content/big_buck_bunny_720p_surround.mp4"
+  },
+  {
+   "id": "elephantsdream",
+   "title": "Elephants Dream",
+   "category": "Sci-Fi",
+   "year": 2006,
+   "duration": 654,
+   "desc": "Two strange characters explore a capricious and seemingly infinite machine. The world's first open movie.",
+   "src": "https://archive.org/download/ElephantsDream/ed_hd.mp4",
+   "thumb": "stills/elephants-dream.jpg",
+   "credit": "Blender Foundation · CC BY 2.5",
+   "tags": [
+    "animation",
+    "surreal",
+    "open movie"
+   ],
+   "ia": "ElephantsDream",
+   "iaFile": "ed_hd.mp4"
+  },
+  {
+   "id": "trip-moon",
+   "title": "A Trip to the Moon",
+   "category": "Silent Era",
+   "year": 1902,
+   "duration": 772,
+   "silent": true,
+   "featured": true,
+   "desc": "Georges Méliès launches a team of astronomers to the Moon in the most famous early science-fiction film ever made.",
+   "src": "https://archive.org/download/ATripToTheMoonGeorgeMelies/A%20Trip%20to%20the%20Moon-George%20M%C3%A9li%C3%A8s.mp4",
+   "thumb": "posters/trip-moon.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "sci-fi",
+    "silent",
+    "france"
+   ],
+   "ia": "ATripToTheMoonGeorgeMelies",
+   "iaFile": "A Trip to the Moon-George Méliès.mp4"
+  },
+  {
+   "id": "frankenstein-1910",
+   "title": "Frankenstein",
+   "category": "Silent Era",
+   "year": 1910,
+   "duration": 761,
+   "silent": true,
+   "advisory": "Frightening scenes.",
+   "desc": "Edison Studios' first screen Frankenstein: a young scientist builds a creature out of a bubbling cauldron.",
+   "src": "https://archive.org/download/Frankenstein_1910/Frankenstein_1910_Silent_Movie.mp4",
+   "thumb": "posters/frankenstein-1910.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "horror",
+    "silent"
+   ],
+   "ia": "Frankenstein_1910",
+   "iaFile": "Frankenstein_1910_Silent_Movie.mp4"
+  },
+  {
+   "id": "airship-destroyer",
+   "title": "The Airship Destroyer",
+   "category": "Silent Era",
+   "year": 1909,
+   "duration": 402,
+   "silent": true,
+   "desc": "Enemy airships bomb England until an inventor fights back with a radio-guided torpedo. Imagined years before World War I.",
+   "src": "https://archive.org/download/WalterR.BoothsTheAirshipDestroyer1909/AirshipDestroyer1909-muet_512kb.mp4",
+   "thumb": "posters/airship-destroyer.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "sci-fi",
+    "silent",
+    "uk"
+   ],
+   "ia": "WalterR.BoothsTheAirshipDestroyer1909",
+   "iaFile": "AirshipDestroyer1909-muet_512kb.mp4"
+  },
+  {
+   "id": "corbett-courtney",
+   "title": "Corbett and Courtney Before the Kinetograph",
+   "category": "Silent Era",
+   "year": 1894,
+   "duration": 51,
+   "silent": true,
+   "desc": "A boxing match staged for Thomas Edison's camera in 1894. One of the oldest sports films that still exists.",
+   "src": "https://archive.org/download/corbett-and-courtney-before-the-kinetograph-1894/Corbett%20and%20Courtney%20Before%20the%20Kinetograph%20(1894).mp4",
+   "thumb": "posters/corbett-courtney.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "sports",
+    "silent"
+   ],
+   "ia": "corbett-and-courtney-before-the-kinetograph-1894",
+   "iaFile": "Corbett and Courtney Before the Kinetograph (1894).mp4"
+  },
+  {
+   "id": "gertie",
+   "title": "Gertie the Dinosaur",
+   "category": "Classic Cartoons",
+   "year": 1914,
+   "duration": 739,
+   "silent": true,
+   "desc": "Winsor McCay's hand-drawn dinosaur performs tricks on command, the first animated character with a personality.",
+   "src": "https://archive.org/download/Gertie/GertietheDinosaur_512kb.mp4",
+   "thumb": "posters/gertie.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "silent"
+   ],
+   "ia": "Gertie",
+   "iaFile": "GertietheDinosaur_512kb.mp4"
+  },
+  {
+   "id": "tantalizing-fly",
+   "title": "The Tantalizing Fly",
+   "category": "Classic Cartoons",
+   "year": 1919,
+   "duration": 219,
+   "silent": true,
+   "desc": "Out of the Inkwell: Max Fleischer's clown climbs off the drawing board to chase a fly around the real studio.",
+   "src": "https://archive.org/download/Fleischer_The_Tantalizing_Fly_1919/Tantalizing_Fly_1919_512kb.mp4",
+   "thumb": "posters/tantalizing-fly.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "silent"
+   ],
+   "ia": "Fleischer_The_Tantalizing_Fly_1919",
+   "iaFile": "Tantalizing_Fly_1919_512kb.mp4"
+  },
+  {
+   "id": "feline-follies",
+   "title": "Feline Follies",
+   "category": "Classic Cartoons",
+   "year": 1919,
+   "duration": 255,
+   "silent": true,
+   "desc": "The very first appearance of the cartoon cat who became Felix, courting a sweetheart across the rooftops.",
+   "src": "https://archive.org/download/FelixTheCat-FelineFollies1919/FelixTheCat-1919-FelineFollies_512kb.mp4",
+   "thumb": "posters/feline-follies.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "silent"
+   ],
+   "ia": "FelixTheCat-FelineFollies1919",
+   "iaFile": "FelixTheCat-1919-FelineFollies_512kb.mp4"
+  },
+  {
+   "id": "felix-hollywood",
+   "title": "Felix in Hollywood",
+   "category": "Classic Cartoons",
+   "year": 1923,
+   "duration": 689,
+   "silent": true,
+   "desc": "The cartoon cat heads to Hollywood and runs into caricatures of the biggest stars of the silent era.",
+   "src": "https://archive.org/download/Felix_inHollywood_NoAudio/Felix_inHollywood_NoAudio_512kb.mp4",
+   "thumb": "posters/felix-hollywood.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "silent"
+   ],
+   "ia": "Felix_inHollywood_NoAudio",
+   "iaFile": "Felix_inHollywood_NoAudio_512kb.mp4"
+  },
+  {
+   "id": "steamboat-willie",
+   "title": "Steamboat Willie",
+   "category": "Classic Cartoons",
+   "year": 1928,
+   "duration": 461,
+   "desc": "The 1928 sound cartoon that made synchronized music and sound effects the heart of animation.",
+   "src": "https://archive.org/download/steamboat-willie_1928/steamboat-willie_1928.ia.mp4",
+   "thumb": "posters/steamboat-willie.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "steamboat-willie_1928",
+   "iaFile": "steamboat-willie_1928.ia.mp4"
+  },
+  {
+   "id": "gallopin-gaucho",
+   "title": "The Gallopin' Gaucho",
+   "category": "Classic Cartoons",
+   "year": 1928,
+   "duration": 388,
+   "advisory": "Made in an earlier era, this film shows attitudes and stereotypes that were wrong then and are wrong now. NerdTV presents it unedited for its history.",
+   "desc": "A swashbuckling cartoon adventure on the Argentine pampas, with a daring rescue on a runaway rhea.",
+   "src": "https://archive.org/download/TheGallopinGaucho/The%20Gallopin'%20Gaucho.mp4",
+   "thumb": "posters/gallopin-gaucho.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "TheGallopinGaucho",
+   "iaFile": "The Gallopin' Gaucho.mp4"
+  },
+  {
+   "id": "plane-crazy",
+   "title": "Plane Crazy",
+   "category": "Classic Cartoons",
+   "year": 1929,
+   "duration": 360,
+   "advisory": "Made in an earlier era, this film shows attitudes and stereotypes that were wrong then and are wrong now. NerdTV presents it unedited for its history.",
+   "desc": "Inspired by Lindbergh, a barnyard inventor builds his own airplane and takes it on a wild first flight.",
+   "src": "https://archive.org/download/PlaneCrazy_201511/Plane%20Crazy.mp4",
+   "thumb": "posters/plane-crazy.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "PlaneCrazy_201511",
+   "iaFile": "Plane Crazy.mp4"
+  },
+  {
+   "id": "skeleton-dance",
+   "title": "The Skeleton Dance",
+   "category": "Classic Cartoons",
+   "year": 1929,
+   "duration": 331,
+   "advisory": "Frightening scenes.",
+   "desc": "Skeletons climb out of their graves at midnight and dance in time to the music. The first Silly Symphony.",
+   "src": "https://archive.org/download/the-skeleton-dance_1929/the-skeleton-dance_1929.ia.mp4",
+   "thumb": "posters/skeleton-dance.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "horror",
+    "sound"
+   ],
+   "ia": "the-skeleton-dance_1929",
+   "iaFile": "the-skeleton-dance_1929.ia.mp4"
+  },
+  {
+   "id": "fiddlesticks",
+   "title": "Fiddlesticks",
+   "category": "Classic Cartoons",
+   "year": 1930,
+   "duration": 372,
+   "desc": "Ub Iwerks' Flip the Frog throws a dance party in one of the first sound cartoons made in color.",
+   "src": "https://archive.org/download/FLIP_FROG-FIDDLESTICKS/FLIP_FROG-FIDDLESTICKS_DVD_512kb.mp4",
+   "thumb": "posters/fiddlesticks.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "FLIP_FROG-FIDDLESTICKS",
+   "iaFile": "FLIP_FROG-FIDDLESTICKS_DVD_512kb.mp4"
+  },
+  {
+   "id": "cactus-kid",
+   "title": "The Cactus Kid",
+   "category": "Classic Cartoons",
+   "year": 1930,
+   "duration": 446,
+   "advisory": "Made in an earlier era, this film shows attitudes and stereotypes that were wrong then and are wrong now. NerdTV presents it unedited for its history.",
+   "desc": "A 1930 cartoon western set in a desert cantina. Public domain in the US since January 1, 2026.",
+   "src": "https://archive.org/download/the-cactus-kid_1930/the-cactus-kid_1930.ia.mp4",
+   "thumb": "posters/cactus-kid.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "the-cactus-kid_1930",
+   "iaFile": "the-cactus-kid_1930.ia.mp4"
+  },
+  {
+   "id": "notld-1968-original-bw",
+   "title": "Night of the Living Dead",
+   "category": "Classic Films",
+   "year": 1968,
+   "duration": 5796,
+   "desc": "Strangers barricade themselves in a farmhouse as the recently dead rise and close in. George A. Romero's first feature.",
+   "src": "https://archive.org/download/night-of-the-living-dead_1968/Night%20of%20the%20Living%20Dead%20-%20%281968%29.mp4",
+   "thumb": "posters/notld-1968-original-bw.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "horror"
+   ],
+   "ia": "night-of-the-living-dead_1968",
+   "iaFile": "Night of the Living Dead - (1968).mp4",
+   "advisory": "Frightening scenes and graphic violence."
+  },
+  {
+   "id": "detour-1945",
+   "title": "Detour",
+   "category": "Classic Films",
+   "year": 1945,
+   "duration": 4058,
+   "desc": "A nightclub pianist hitchhikes west to reach the woman he loves, and one bad break leads to another. Edgar G. Ulmer's low-budget film noir.",
+   "src": "https://archive.org/download/Detour1945_201808/Detour%20%281945%29.mp4",
+   "thumb": "posters/detour-1945.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "noir"
+   ],
+   "ia": "Detour1945_201808",
+   "iaFile": "Detour (1945).mp4"
+  },
+  {
+   "id": "his-girl-friday-1940",
+   "title": "His Girl Friday",
+   "category": "Classic Films",
+   "year": 1940,
+   "duration": 5292,
+   "desc": "A fast-talking newspaper editor schemes to keep his star reporter, and ex-wife, from quitting to remarry. Directed by Howard Hawks.",
+   "src": "https://archive.org/download/HisGirlFriday/MoviePowderPresentsHisGirlFriday_512kb.mp4",
+   "thumb": "posters/his-girl-friday-1940.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "comedy"
+   ],
+   "ia": "HisGirlFriday",
+   "iaFile": "MoviePowderPresentsHisGirlFriday_512kb.mp4"
+  },
+  {
+   "id": "charade-1963",
+   "title": "Charade",
+   "category": "Classic Films",
+   "year": 1963,
+   "duration": 6802,
+   "desc": "A widow in Paris is pursued by men who want the fortune her late husband stole. A romantic thriller directed by Stanley Donen.",
+   "src": "https://archive.org/download/charade_fhd/charade_fhd.mp4",
+   "thumb": "posters/charade-1963.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "thriller",
+    "romance"
+   ],
+   "ia": "charade_fhd",
+   "iaFile": "charade_fhd.mp4"
+  },
+  {
+   "id": "sherlock-jr-1924",
+   "title": "Sherlock Jr.",
+   "category": "Silent Era",
+   "year": 1924,
+   "duration": 2737,
+   "desc": "Buster Keaton plays a movie projectionist who dreams himself into the film he is showing, as a master detective.",
+   "src": "https://archive.org/download/silent-sherlock-jr-/Sherlock%20Jr..mp4",
+   "thumb": "posters/sherlock-jr-1924.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "comedy",
+    "silent"
+   ],
+   "ia": "silent-sherlock-jr-",
+   "iaFile": "Sherlock Jr..mp4",
+   "silent": true
+  },
+  {
+   "id": "safety-last-1923",
+   "title": "Safety Last!",
+   "category": "Silent Era",
+   "year": 1923,
+   "duration": 4433,
+   "desc": "Harold Lloyd's small-town clerk ends up climbing the outside of a department store, including the famous hang from a clock.",
+   "src": "https://archive.org/download/silent-safety-last/Safety%20Last%21.mp4",
+   "thumb": "posters/safety-last-1923.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "comedy",
+    "silent"
+   ],
+   "ia": "silent-safety-last",
+   "iaFile": "Safety Last!.mp4",
+   "silent": true
+  },
+  {
+   "id": "the-general-1926",
+   "title": "The General",
+   "category": "Silent Era",
+   "year": 1926,
+   "duration": 4724,
+   "desc": "During the Civil War, a Southern train engineer chases Union spies who stole his locomotive. Buster Keaton's railroad epic.",
+   "src": "https://archive.org/download/The_General_Buster_Keaton/The_General_512kb.mp4",
+   "thumb": "posters/the-general-1926.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "comedy",
+    "action",
+    "silent"
+   ],
+   "ia": "The_General_Buster_Keaton",
+   "iaFile": "The_General_512kb.mp4",
+   "silent": true
+  },
+  {
+   "id": "phantom-opera-1925",
+   "title": "The Phantom of the Opera",
+   "category": "Silent Era",
+   "year": 1925,
+   "duration": 6389,
+   "desc": "A masked figure haunts the Paris Opera House and pursues a young singer. Lon Chaney's legendary horror classic.",
+   "src": "https://archive.org/download/ThePhantomoftheOpera/Phantom_of_the_Opera_512kb.mp4",
+   "thumb": "posters/phantom-opera-1925.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "horror",
+    "silent"
+   ],
+   "ia": "ThePhantomoftheOpera",
+   "iaFile": "Phantom_of_the_Opera_512kb.mp4",
+   "silent": true,
+   "advisory": "Frightening scenes."
+  },
+  {
+   "id": "lost-world-1925",
+   "title": "The Lost World",
+   "category": "Silent Era",
+   "year": 1925,
+   "duration": 5506,
+   "desc": "An expedition finds a plateau in South America where dinosaurs still live, brought to life with Willis O'Brien's stop-motion.",
+   "src": "https://archive.org/download/TheLostWorld1925/TheLostWorld1925_512.mp4",
+   "thumb": "posters/lost-world-1925.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "adventure",
+    "dinosaurs",
+    "silent"
+   ],
+   "ia": "TheLostWorld1925",
+   "iaFile": "TheLostWorld1925_512.mp4",
+   "silent": true
+  },
+  {
+   "id": "dizzy-dishes-1930",
+   "title": "Dizzy Dishes",
+   "category": "Classic Cartoons",
+   "year": 1930,
+   "duration": 370,
+   "desc": "The 1930 Fleischer Talkartoon where Betty Boop first appears, singing on stage while Bimbo the waiter forgets his customers.",
+   "src": "https://archive.org/download/BettyBoopDizzyDishes1930/DizzyDishes_mpeg4_512kb.mp4",
+   "thumb": "posters/dizzy-dishes-1930.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "BettyBoopDizzyDishes1930",
+   "iaFile": "DizzyDishes_mpeg4_512kb.mp4"
+  },
+  {
+   "id": "swing-you-sinners-1930",
+   "title": "Swing You Sinners!",
+   "category": "Classic Cartoons",
+   "year": 1930,
+   "duration": 496,
+   "desc": "Bimbo tries to steal a chicken and ends up chased through a graveyard by singing ghosts. A Fleischer Talkartoon.",
+   "src": "https://archive.org/download/SwingYouSinners/Swing%20You%20Sinners.mp4",
+   "thumb": "posters/swing-you-sinners-1930.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "SwingYouSinners",
+   "iaFile": "Swing You Sinners.mp4",
+   "advisory": "Frightening scenes."
+  },
+  {
+   "id": "betty-boop-little-jimmy-1936",
+   "title": "Betty Boop and Little Jimmy",
+   "category": "Classic Cartoons",
+   "year": 1936,
+   "duration": 337,
+   "desc": "Betty Boop teams up with Little Jimmy, the comic-strip kid, in a Fleischer Studios short.",
+   "src": "https://archive.org/download/Betty_Boop_and_Little_Jimmy_1936/Betty_Boop_and_Little_Jimmy_1936_512kb.mp4",
+   "thumb": "posters/betty-boop-little-jimmy-1936.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "Betty_Boop_and_Little_Jimmy_1936",
+   "iaFile": "Betty_Boop_and_Little_Jimmy_1936_512kb.mp4"
+  },
+  {
+   "id": "betty-boop-little-king-1936",
+   "title": "Betty Boop and the Little King",
+   "category": "Classic Cartoons",
+   "year": 1936,
+   "duration": 395,
+   "desc": "Betty Boop shares the bill with Otto Soglow's comic-strip monarch, the Little King.",
+   "src": "https://archive.org/download/betty-boop-and-the-little-king-1936/Betty%20Boop%20and%20the%20Little%20King%20%281936%29.mp4",
+   "thumb": "posters/betty-boop-little-king-1936.jpg",
+   "credit": "Public domain · via Internet Archive",
+   "tags": [
+    "animation",
+    "sound"
+   ],
+   "ia": "betty-boop-and-the-little-king-1936",
+   "iaFile": "Betty Boop and the Little King (1936).mp4"
+  }
+ ],
+ "channels": [
+  {
+   "id": "c-open",
+   "num": 1,
+   "name": "NerdTV Open Movies",
+   "type": "sim",
+   "color": "#38f2c0",
+   "tag": "Movies",
+   "offset": 0,
+   "items": [
+    "sintel",
+    "tearsofsteel",
+    "bigbuckbunny",
+    "elephantsdream"
+   ]
+  },
+  {
+   "id": "c-scifi",
+   "num": 2,
+   "name": "Sci-Fi 24/7",
+   "type": "sim",
+   "color": "#8b7bff",
+   "tag": "Sci-Fi",
+   "offset": 1200,
+   "items": [
+    "tearsofsteel",
+    "trip-moon",
+    "elephantsdream",
+    "airship-destroyer",
+    "lost-world-1925"
+   ]
+  },
+  {
+   "id": "c-anim",
+   "num": 3,
+   "name": "Animation Station",
+   "type": "sim",
+   "color": "#ff8a5b",
+   "tag": "Animation",
+   "offset": 400,
+   "items": [
+    "bigbuckbunny",
+    "sintel",
+    "elephantsdream"
+   ]
+  },
+  {
+   "id": "c-toons",
+   "num": 4,
+   "name": "Cartoon Vault",
+   "type": "sim",
+   "color": "#ffd24a",
+   "tag": "Cartoons",
+   "offset": 0,
+   "items": [
+    "gertie",
+    "tantalizing-fly",
+    "feline-follies",
+    "steamboat-willie",
+    "felix-hollywood",
+    "skeleton-dance",
+    "fiddlesticks",
+    "plane-crazy",
+    "gallopin-gaucho",
+    "cactus-kid",
+    "dizzy-dishes-1930",
+    "swing-you-sinners-1930",
+    "betty-boop-little-jimmy-1936",
+    "betty-boop-little-king-1936"
+   ]
+  },
+  {
+   "id": "c-silent",
+   "num": 5,
+   "name": "Silent Cinema",
+   "type": "sim",
+   "color": "#c9b38a",
+   "tag": "Silent",
+   "offset": 300,
+   "items": [
+    "trip-moon",
+    "corbett-courtney",
+    "frankenstein-1910",
+    "airship-destroyer",
+    "sherlock-jr-1924",
+    "safety-last-1923",
+    "the-general-1926",
+    "phantom-opera-1925"
+   ]
+  },
+  {
+   "id": "c-movies",
+   "num": 6,
+   "name": "Movie Night",
+   "type": "sim",
+   "color": "#e05a5a",
+   "tag": "Classic Films",
+   "offset": 2400,
+   "items": [
+    "his-girl-friday-1940",
+    "charade-1963",
+    "detour-1945",
+    "notld-1968-original-bw"
+   ]
+  },
+  {
+   "id": "c-nasa",
+   "num": 7,
+   "name": "NASA TV",
+   "type": "hls",
+   "color": "#4aa8ff",
+   "tag": "Science",
+   "src": "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8",
+   "desc": "Live from NASA: missions, launches, and science."
+  },
+  {
+   "id": "c-bipbop",
+   "num": 8,
+   "name": "Apple BipBop",
+   "type": "hls",
+   "color": "#9be15d",
+   "tag": "Test",
+   "src": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8",
+   "desc": "Apple's reference HLS stream (useful to check live playback)."
+  }
+ ],
+ "tracks": [
+  {
+   "id": "m-1",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Neon Lattice",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Electronic",
+   "duration": 372,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+  },
+  {
+   "id": "m-2",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Quiet Compiler",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Ambient",
+   "duration": 425,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+  },
+  {
+   "id": "m-3",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Stack Overflow Blues",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Electronic",
+   "duration": 344,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+  },
+  {
+   "id": "m-4",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Packet Loss",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Electronic",
+   "duration": 305,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+  },
+  {
+   "id": "m-5",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Midnight Cron",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Chill",
+   "duration": 291,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+  },
+  {
+   "id": "m-6",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Silicon Sunrise",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Chill",
+   "duration": 342,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"
+  },
+  {
+   "id": "m-7",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Garbage Collection",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Ambient",
+   "duration": 372,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"
+  },
+  {
+   "id": "m-8",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Kernel Panic Waltz",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Electronic",
+   "duration": 356,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"
+  },
+  {
+   "id": "m-9",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Binary Lullaby",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Ambient",
+   "duration": 308,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"
+  },
+  {
+   "id": "m-10",
+   "kind": "audio",
+   "source": "catalog",
+   "title": "Merge Conflict",
+   "artist": "SoundHelix",
+   "album": "Algorithmic Sessions",
+   "category": "Electronic",
+   "duration": 330,
+   "src": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3"
+  }
+ ],
+ "categories": [
+  "All",
+  "Fantasy",
+  "Sci-Fi",
+  "Animation",
+  "Classic Films",
+  "Silent Era",
+  "Classic Cartoons",
+  "Uploads"
+ ]
+}

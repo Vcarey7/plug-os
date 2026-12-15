@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
-import { CATEGORIES } from '../data.js';
 import { Card, Empty } from '../components/Media.jsx';
 
 export default function Browse() {
-  const { videos } = useStore();
+  const { videos, categories } = useStore();
   const [cat, setCat] = useState('All');
   const [sort, setSort] = useState('featured');
   const list = useMemo(() => {
@@ -34,7 +33,7 @@ export default function Browse() {
         </label>
       </div>
       <div className="chips" role="tablist">
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>
             {c}
           </button>
