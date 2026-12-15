@@ -145,7 +145,7 @@ PlasmoidItem {
                         text: !root.status.mode ? "Starting…"
                             : (root.status.local_ready ? "On this computer · " + root.status.local_model
                                                        : "Getting my on-device brain ready…")
-                              + (root.status.cloud_configured ? " · cloud available" : "")
+                              + ((root.status.cloud_brains || []).length ? " · cloud: " + root.status.cloud_brains.join(", ") : "")
                     }
                 }
                 PC.ComboBox {
@@ -183,16 +183,29 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
-                PlasmaExtras.Heading { level: 4; text: "Cloud brain (OpenRouter)" }
+                PlasmaExtras.Heading { level: 4; text: "Free cloud brain (NVIDIA)" }
                 PC.Label {
                     Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
-                    text: "Paste your OpenRouter key to let Remy hand big jobs to the cloud. It is saved only on this computer. Leave it empty to stay fully local."
+                    text: "Get a free key at build.nvidia.com and paste it here. Remy tries NVIDIA first and only uses OpenRouter when NVIDIA is busy. Keys are saved only on this computer."
                 }
+                PC.TextField {
+                    id: nvKeyField
+                    Layout.fillWidth: true
+                    echoMode: TextInput.Password
+                    placeholderText: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0 ? "NVIDIA key saved — paste a new one to replace it" : "nvapi-…"
+                }
+                PC.TextField {
+                    id: nvModelField
+                    Layout.fillWidth: true
+                    text: root.status.nvidia_model || ""
+                    PC.ToolTip.text: "NVIDIA model id from build.nvidia.com (one that supports tool calling)"; PC.ToolTip.visible: hovered
+                }
+                PlasmaExtras.Heading { level: 4; text: "Backup cloud brain (OpenRouter)" }
                 PC.TextField {
                     id: keyField
                     Layout.fillWidth: true
                     echoMode: TextInput.Password
-                    placeholderText: root.status.cloud_configured ? "Key saved — paste a new one to replace it" : "sk-or-…"
+                    placeholderText: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0 ? "OpenRouter key saved — paste a new one to replace it" : "sk-or-…"
                 }
                 PC.TextField {
                     id: modelField
@@ -211,16 +224,23 @@ PlasmoidItem {
                         icon.name: "document-save"
                         onClicked: {
                             const b = { cloud_model: modelField.text.trim(), voice_reply: voiceReply.checked };
+                            if (nvModelField.text.trim().length) b.nvidia_model = nvModelField.text.trim();
                             if (keyField.text.trim().length) b.openrouter_key = keyField.text.trim();
+                            if (nvKeyField.text.trim().length) b.nvidia_key = nvKeyField.text.trim();
                             api("POST", "/settings", b, function(r) {
-                                keyField.text = "";
+                                keyField.text = ""; nvKeyField.text = "";
                                 if (r.error) add("system", r.error); else { root.status = r; add("system", "Settings saved.") }
                             });
                         }
                     }
                     PC.Button {
-                        text: "Remove key"
-                        visible: !!root.status.cloud_configured
+                        text: "Remove NVIDIA key"
+                        visible: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0
+                        onClicked: api("POST", "/settings", { nvidia_key: "" }, function(r) { if (!r.error) root.status = r })
+                    }
+                    PC.Button {
+                        text: "Remove OpenRouter key"
+                        visible: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0
                         onClicked: api("POST", "/settings", { openrouter_key: "" }, function(r) { if (!r.error) root.status = r })
                     }
                 }

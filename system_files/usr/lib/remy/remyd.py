@@ -39,6 +39,7 @@ LOG_F = os.path.join(DATA, "remy.log")
 
 OLLAMA = os.environ.get("REMY_OLLAMA", "http://127.0.0.1:11434")
 OPENROUTER = os.environ.get("REMY_OPENROUTER", "https://openrouter.ai/api/v1")
+NVIDIA = os.environ.get("REMY_NVIDIA", "https://integrate.api.nvidia.com/v1")
 VOICE_PY = os.environ.get("REMY_VOICE", "/usr/lib/remy/venv/bin/python3")
 VOICE_SCRIPT = os.environ.get("REMY_VOICE_SCRIPT", "/usr/lib/remy/voice.py")
 SYSTEM_MODEL_F = "/etc/remy/model"
@@ -47,6 +48,7 @@ DEFAULTS = {
     "mode": "auto",                     # auto | local | cloud
     "local_model": "qwen3:4b",
     "cloud_model": "openrouter/auto",
+    "nvidia_model": "mistralai/mistral-large-4-1t-a52b",   # any build.nvidia.com model with tool calling
     "voice_reply": True,
 }
 LOCK = threading.RLock()
@@ -91,7 +93,22 @@ def settings():
 
 
 def cloud_key():
-    return jload(SECRETS_F, {}).get("openrouter_key", "")
+    """True-ish when any cloud brain is configured (kept for old callers)."""
+    sec = jload(SECRETS_F, {})
+    return sec.get("nvidia_key", "") or sec.get("openrouter_key", "")
+
+
+def cloud_providers(s=None):
+    """Cloud brains in the order Remy tries them: NVIDIA's free tier first, then OpenRouter."""
+    s = s or settings()
+    sec = jload(SECRETS_F, {})
+    out = []
+    if sec.get("nvidia_key"):
+        out.append({"name": "NVIDIA", "base": NVIDIA, "key": sec["nvidia_key"], "model": s["nvidia_model"], "headers": {}})
+    if sec.get("openrouter_key"):
+        out.append({"name": "OpenRouter", "base": OPENROUTER, "key": sec["openrouter_key"], "model": s["cloud_model"],
+                    "headers": {"HTTP-Referer": "https://github.com/Vcarey7/plug-os", "X-Title": "Remy (Plug OS)"}})
+    return out
 
 
 # ------------------------------------------------------------------ desktop helpers
@@ -486,7 +503,28 @@ def ask_local(model, messages):
     return text, calls
 
 
-def ask_cloud(model, messages, key):
+def ask_cloud_any(messages, s=None):
+    """Try each configured cloud brain; move on when one is rate-limited, out of credit or down."""
+    last = None
+    for p in cloud_providers(s):
+        try:
+            text, calls = ask_cloud(p["model"], messages, p["key"], p["base"], p["headers"])
+            return text, calls, p["name"]
+        except urllib.error.HTTPError as e:
+            last = e
+            log("cloud brain", p["name"], "error", e.code)
+            if e.code in (401, 402, 403, 404, 408, 429) or e.code >= 500:
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = e
+            log("cloud brain", p["name"], "unreachable", repr(e))
+    if last:
+        raise last
+    raise RuntimeError("no cloud brain is set up")
+
+
+def ask_cloud(model, messages, key, base=OPENROUTER, extra_headers=None):
     msgs = []
     for m in messages:
         if m["role"] == "tool":
@@ -498,10 +536,9 @@ def ask_cloud(model, messages, key):
                                         for c in m["tool_calls"]]})
         else:
             msgs.append({"role": m["role"], "content": m["content"]})
-    r = http_json(OPENROUTER + "/chat/completions", {"model": model, "messages": msgs, "tools": tool_specs(),
-                                                     "max_tokens": 2048},
-                  headers={"Authorization": "Bearer " + key, "HTTP-Referer": "https://github.com/Vcarey7/plug-os",
-                           "X-Title": "Remy (Plug OS)"}, timeout=180)
+    r = http_json(base + "/chat/completions", {"model": model, "messages": msgs, "tools": tool_specs(),
+                                               "max_tokens": 2048},
+                  headers={"Authorization": "Bearer " + key, **(extra_headers or {})}, timeout=180)
     msg = r["choices"][0]["message"]
     calls = []
     for c in msg.get("tool_calls") or []:
@@ -558,9 +595,9 @@ class Conversation:
 
     def no_brain_message(self, mode, s):
         if mode == "cloud":
-            return "Cloud mode needs an OpenRouter key. Add it in Remy's settings (the gear)."
+            return "Cloud mode needs a cloud brain. Add a free NVIDIA key or an OpenRouter key in Remy's settings (the gear)."
         return (f"My on-device brain ({s['local_model']}) is still downloading or the AI service isn't running yet. "
-                "Try again in a few minutes, or add an OpenRouter key to use the cloud meanwhile.")
+                "Try again in a few minutes, or add a free NVIDIA key in settings to use the cloud meanwhile.")
 
     def loop(self, brain, s, rounds=0):
         actions = []
@@ -570,7 +607,8 @@ class Conversation:
                 if brain == "local":
                     text, calls = ask_local(s["local_model"], [self.system()] + self.messages)
                 else:
-                    text, calls = ask_cloud(s["cloud_model"], [self.system()] + self.messages, cloud_key())
+                    text, calls, provider = ask_cloud_any([self.system()] + self.messages, s)
+                    s = dict(s, provider=provider)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="ignore")[:200]
                 self.messages.pop() if self.messages and self.messages[-1]["role"] == "user" else None
@@ -775,6 +813,7 @@ def status():
     s = settings()
     return {"mode": s["mode"], "local_model": s["local_model"], "local_ready": local_ready(s["local_model"]),
             "cloud_model": s["cloud_model"], "cloud_configured": bool(cloud_key()),
+            "nvidia_model": s["nvidia_model"], "cloud_brains": [p["name"] for p in cloud_providers(s)],
             "voice": bool(VOICE.available()), "voice_reply": s["voice_reply"],
             "pending": CONVO.pending_view(), "automations": len(jload(AUTOS_F, []))}
 
@@ -829,14 +868,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send({"ok": True})
             if self.path == "/settings":
                 s = jload(SETTINGS_F, {})
-                for k in ("mode", "local_model", "cloud_model", "voice_reply"):
+                for k in ("mode", "local_model", "cloud_model", "nvidia_model", "voice_reply"):
                     if k in b:
                         s[k] = b[k]
                 jsave(SETTINGS_F, s)
-                if "openrouter_key" in b:
-                    sec = jload(SECRETS_F, {})
-                    sec["openrouter_key"] = str(b["openrouter_key"]).strip()
-                    jsave(SECRETS_F, sec, private=True)
+                for kk in ("openrouter_key", "nvidia_key"):
+                    if kk in b:
+                        sec = jload(SECRETS_F, {})
+                        sec[kk] = str(b[kk]).strip()
+                        jsave(SECRETS_F, sec, private=True)
                 return self.send(status())
             if self.path == "/automations/toggle":
                 autos = jload(AUTOS_F, [])
