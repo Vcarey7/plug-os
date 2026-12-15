@@ -419,6 +419,12 @@ TOOLS = {
 }
 
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skills  # noqa: E402  (Remy's skills: create, use, learn, install)
+skills.register(TOOLS, S, STR)
+
+
 def tool_specs():
     return [{"type": "function", "function": {"name": n, "description": d, "parameters": p}}
             for n, (_, _, d, p) in TOOLS.items()]
@@ -438,6 +444,9 @@ def call_tool(name, args):
 
 
 def describe_call(name, args):
+    d = skills.describe(name, args)
+    if d:
+        return d
     if name == "run_command":
         return "Run this command:\n" + args.get("command", "")
     if name == "create_automation":
@@ -634,7 +643,8 @@ class Conversation:
     def system(self):
         ws = workspace_names()
         wtxt = ", ".join(ws[i] for i in sorted(ws)) or "Home, Work, Create, Play"
-        return {"role": "system", "content": SYSTEM_PROMPT.format(ws=wtxt, now=dt.datetime.now().strftime("%A %d %B %Y %H:%M"))}
+        return {"role": "system", "content": SYSTEM_PROMPT.format(ws=wtxt, now=dt.datetime.now().strftime("%A %d %B %Y %H:%M"))
+                + skills.prompt_block()}
 
     def trim(self):
         self.messages = self.messages[-24:]
@@ -918,6 +928,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(status())
         if self.path == "/automations":
             return self.send({"automations": jload(AUTOS_F, [])})
+        if self.path == "/skills":
+            return self.send({"skills": skills.panel_list()})
         if self.path == "/history":
             return self.send({"messages": [m for m in CONVO.messages if m["role"] in ("user", "assistant") and m.get("content")]})
         self.send({"error": "not found"}, 404)
@@ -958,6 +970,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         a["enabled"] = not a.get("enabled", True)
                 jsave(AUTOS_F, autos)
                 return self.send({"automations": autos})
+            if self.path == "/skills/toggle":
+                skills.set_enabled(b.get("name", ""), bool(b.get("on")))
+                return self.send({"skills": skills.panel_list()})
+            if self.path == "/skills/delete":       # the user clicked Delete in the panel
+                skills.t_delete_skill(b.get("name", ""))
+                return self.send({"skills": skills.panel_list()})
             if self.path == "/automations/delete":
                 return self.send({"result": t_delete_automation(b.get("id", ""))})
             if self.path == "/voice/start":

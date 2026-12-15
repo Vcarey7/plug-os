@@ -167,7 +167,7 @@ python3.13 -m venv /usr/lib/remy/venv
 /usr/lib/remy/venv/bin/pip install --no-cache-dir --upgrade pip
 /usr/lib/remy/venv/bin/pip install --no-cache-dir faster-whisper piper-tts
 /usr/lib/remy/venv/bin/python3 -c "import faster_whisper, numpy; print('remy voice deps ok')"
-chmod 0755 /usr/lib/remy/remyd.py /usr/lib/remy/voice.py
+chmod 0755 /usr/lib/remy/remyd.py /usr/lib/remy/voice.py; chmod 0644 /usr/lib/remy/skills.py
 # The assistant service starts with every desktop session.
 systemctl --global enable remyd.service
 systemctl --global enable plug-gpu-bridge.service   # Plug GPU: makes a connected GPU server look local
