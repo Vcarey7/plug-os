@@ -18,6 +18,7 @@ PlasmoidItem {
     property bool listening: false
     property bool showSettings: false
     property var automations: []
+    property var skills: []
 
     Plasmoid.icon: "remy"
     toolTipMainText: "Remy"
@@ -62,6 +63,9 @@ PlasmoidItem {
 
     function refresh() {
         api("GET", "/status", null, function(r) { if (!r.error) { root.status = r; root.pending = r.pending } });
+    }
+    function loadSkills() {
+        api("GET", "/skills", null, function(r) { root.skills = r.skills || [] });
     }
     function loadAutomations() {
         api("GET", "/automations", null, function(r) { root.automations = r.automations || [] });
@@ -169,7 +173,7 @@ PlasmoidItem {
                     icon.name: "configure"
                     checkable: true
                     checked: root.showSettings
-                    onClicked: { root.showSettings = !root.showSettings; if (root.showSettings) loadAutomations() }
+                    onClicked: { root.showSettings = !root.showSettings; if (root.showSettings) { loadAutomations(); loadSkills() } }
                     PC.ToolTip.text: "Settings and automations"; PC.ToolTip.visible: hovered
                 }
             }
@@ -185,124 +189,187 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: Kirigami.Units.smallSpacing
-                PlasmaExtras.Heading { level: 4; text: "Your GPU" }
-                PC.Label {
-                    Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
-                    text: root.status.gpu_model ? "Connected · Remy thinks on your GPU with " + root.status.gpu_model + "."
-                        : root.status.gpu_connected ? "A GPU is saved, but it isn't answering. Is the server switched on?"
-                        : "Rent a GPU server, run the Plug GPU setup on it, and paste the code it prints here. Remy will think on it first."
-                }
-                RowLayout {
+                PC.TabBar {
+                    id: settingsTabs
                     Layout.fillWidth: true
-                    PC.TextField {
-                        id: gpuCodeField
-                        Layout.fillWidth: true
-                        echoMode: TextInput.Password
-                        placeholderText: root.status.gpu_connected ? "Paste a new code to replace it" : "plug-gpu:…"
-                    }
-                    PC.Button {
-                        text: "Connect"
-                        enabled: gpuCodeField.text.trim().length > 0
-                        onClicked: api("POST", "/settings", { gpu_code: gpuCodeField.text.trim() }, function(r) {
-                            gpuCodeField.text = "";
-                            if (r.error) add("system", r.error); else { root.status = r; add("system", r.gpu_model ? "GPU connected: " + r.gpu_model + "." : "GPU saved. It isn't answering yet.") }
-                        })
-                    }
-                    PC.Button {
-                        text: "Disconnect"
-                        visible: !!root.status.gpu_connected
-                        onClicked: api("POST", "/settings", { gpu_code: "" }, function(r) { if (!r.error) root.status = r })
-                    }
+                    PC.TabButton { text: "Brains" }
+                    PC.TabButton { text: "Skills"; onClicked: loadSkills() }
+                    PC.TabButton { text: "Automations"; onClicked: loadAutomations() }
                 }
-                Kirigami.Separator { Layout.fillWidth: true }
-                PlasmaExtras.Heading { level: 4; text: "Free cloud brain (NVIDIA)" }
-                PC.Label {
-                    Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
-                    text: "Get a free key at build.nvidia.com and paste it here. Remy tries NVIDIA first and only uses OpenRouter when NVIDIA is busy. Keys are saved only on this computer."
-                }
-                PC.TextField {
-                    id: nvKeyField
-                    Layout.fillWidth: true
-                    echoMode: TextInput.Password
-                    placeholderText: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0 ? "NVIDIA key saved — paste a new one to replace it" : "nvapi-…"
-                }
-                PC.TextField {
-                    id: nvModelField
-                    Layout.fillWidth: true
-                    text: root.status.nvidia_model || ""
-                    PC.ToolTip.text: "NVIDIA model id from build.nvidia.com (one that supports tool calling)"; PC.ToolTip.visible: hovered
-                }
-                PlasmaExtras.Heading { level: 4; text: "Backup cloud brain (OpenRouter)" }
-                PC.TextField {
-                    id: keyField
-                    Layout.fillWidth: true
-                    echoMode: TextInput.Password
-                    placeholderText: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0 ? "OpenRouter key saved — paste a new one to replace it" : "sk-or-…"
-                }
-                PC.TextField {
-                    id: modelField
-                    Layout.fillWidth: true
-                    text: root.status.cloud_model || "openrouter/auto"
-                    PC.ToolTip.text: "OpenRouter model id, e.g. openrouter/auto or a :free model"; PC.ToolTip.visible: hovered
-                }
-                PC.CheckBox {
-                    id: voiceReply
-                    text: "Speak replies after I talk to Remy"
-                    checked: root.status.voice_reply !== false
-                }
-                RowLayout {
-                    PC.Button {
-                        text: "Save"
-                        icon.name: "document-save"
-                        onClicked: {
-                            const b = { cloud_model: modelField.text.trim(), voice_reply: voiceReply.checked };
-                            if (nvModelField.text.trim().length) b.nvidia_model = nvModelField.text.trim();
-                            if (keyField.text.trim().length) b.openrouter_key = keyField.text.trim();
-                            if (nvKeyField.text.trim().length) b.nvidia_key = nvKeyField.text.trim();
-                            api("POST", "/settings", b, function(r) {
-                                keyField.text = ""; nvKeyField.text = "";
-                                if (r.error) add("system", r.error); else { root.status = r; add("system", "Settings saved.") }
-                            });
-                        }
-                    }
-                    PC.Button {
-                        text: "Remove NVIDIA key"
-                        visible: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0
-                        onClicked: api("POST", "/settings", { nvidia_key: "" }, function(r) { if (!r.error) root.status = r })
-                    }
-                    PC.Button {
-                        text: "Remove OpenRouter key"
-                        visible: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0
-                        onClicked: api("POST", "/settings", { openrouter_key: "" }, function(r) { if (!r.error) root.status = r })
-                    }
-                }
-                Kirigami.Separator { Layout.fillWidth: true }
-                PlasmaExtras.Heading { level: 4; text: "Automations" }
-                PC.Label {
-                    visible: root.automations.length === 0
-                    Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
-                    text: "None yet. Ask Remy, e.g. “every weekday at 9 open Plug Office” or “remind me in 20 minutes to stretch”."
-                }
-                PC.ScrollView {
+                StackLayout {
+                    currentIndex: settingsTabs.currentIndex
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    ListView {
-                        model: root.automations
-                        spacing: Kirigami.Units.smallSpacing
-                        delegate: RowLayout {
-                            width: ListView.view.width
-                            PC.CheckBox {
-                                checked: modelData.enabled
-                                onToggled: api("POST", "/automations/toggle", { id: modelData.id }, function(r) { root.automations = r.automations || [] })
-                            }
+
+                    // brains: your GPU, NVIDIA, OpenRouter, voice
+                    PC.ScrollView {
+                        id: brainsScroll
+                        PC.ScrollBar.horizontal.policy: PC.ScrollBar.AlwaysOff
+                        ColumnLayout {
+                            width: brainsScroll.availableWidth
+                            spacing: Kirigami.Units.smallSpacing
+                            PlasmaExtras.Heading { level: 4; text: "Your GPU" }
                             PC.Label {
-                                Layout.fillWidth: true; wrapMode: Text.Wrap
-                                text: "<b>" + modelData.name + "</b> — " + JSON.stringify(modelData.schedule).replace(/[{}"]/g, "").replace(/,/g, ", ")
-                                textFormat: Text.StyledText
+                                Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
+                                text: root.status.gpu_model ? "Connected · Remy thinks on your GPU with " + root.status.gpu_model + "."
+                                    : root.status.gpu_connected ? "A GPU is saved, but it isn't answering. Is the server switched on?"
+                                    : "Rent a GPU server, run the Plug GPU setup on it, and paste the code it prints here. Remy will think on it first."
                             }
-                            PC.ToolButton {
-                                icon.name: "edit-delete"
-                                onClicked: api("POST", "/automations/delete", { id: modelData.id }, function() { loadAutomations() })
+                            RowLayout {
+                                Layout.fillWidth: true
+                                PC.TextField {
+                                    id: gpuCodeField
+                                    Layout.fillWidth: true
+                                    echoMode: TextInput.Password
+                                    placeholderText: root.status.gpu_connected ? "Paste a new code to replace it" : "plug-gpu:…"
+                                }
+                                PC.Button {
+                                    text: "Connect"
+                                    enabled: gpuCodeField.text.trim().length > 0
+                                    onClicked: api("POST", "/settings", { gpu_code: gpuCodeField.text.trim() }, function(r) {
+                                        gpuCodeField.text = "";
+                                        if (r.error) add("system", r.error); else { root.status = r; add("system", r.gpu_model ? "GPU connected: " + r.gpu_model + "." : "GPU saved. It isn't answering yet.") }
+                                    })
+                                }
+                                PC.Button {
+                                    text: "Disconnect"
+                                    visible: !!root.status.gpu_connected
+                                    onClicked: api("POST", "/settings", { gpu_code: "" }, function(r) { if (!r.error) root.status = r })
+                                }
+                            }
+                            Kirigami.Separator { Layout.fillWidth: true }
+                            PlasmaExtras.Heading { level: 4; text: "Free cloud brain (NVIDIA)" }
+                            PC.Label {
+                                Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
+                                text: "Get a free key at build.nvidia.com and paste it here. Remy tries NVIDIA first and only uses OpenRouter when NVIDIA is busy. Keys are saved only on this computer."
+                            }
+                            PC.TextField {
+                                id: nvKeyField
+                                Layout.fillWidth: true
+                                echoMode: TextInput.Password
+                                placeholderText: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0 ? "NVIDIA key saved — paste a new one to replace it" : "nvapi-…"
+                            }
+                            PC.TextField {
+                                id: nvModelField
+                                Layout.fillWidth: true
+                                text: root.status.nvidia_model || ""
+                                PC.ToolTip.text: "NVIDIA model id from build.nvidia.com (one that supports tool calling)"; PC.ToolTip.visible: hovered
+                            }
+                            PlasmaExtras.Heading { level: 4; text: "Backup cloud brain (OpenRouter)" }
+                            PC.TextField {
+                                id: keyField
+                                Layout.fillWidth: true
+                                echoMode: TextInput.Password
+                                placeholderText: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0 ? "OpenRouter key saved — paste a new one to replace it" : "sk-or-…"
+                            }
+                            PC.TextField {
+                                id: modelField
+                                Layout.fillWidth: true
+                                text: root.status.cloud_model || "openrouter/auto"
+                                PC.ToolTip.text: "OpenRouter model id, e.g. openrouter/auto or a :free model"; PC.ToolTip.visible: hovered
+                            }
+                            PC.CheckBox {
+                                id: voiceReply
+                                text: "Speak replies after I talk to Remy"
+                                checked: root.status.voice_reply !== false
+                            }
+                            RowLayout {
+                                PC.Button {
+                                    text: "Save"
+                                    icon.name: "document-save"
+                                    onClicked: {
+                                        const b = { cloud_model: modelField.text.trim(), voice_reply: voiceReply.checked };
+                                        if (nvModelField.text.trim().length) b.nvidia_model = nvModelField.text.trim();
+                                        if (keyField.text.trim().length) b.openrouter_key = keyField.text.trim();
+                                        if (nvKeyField.text.trim().length) b.nvidia_key = nvKeyField.text.trim();
+                                        api("POST", "/settings", b, function(r) {
+                                            keyField.text = ""; nvKeyField.text = "";
+                                            if (r.error) add("system", r.error); else { root.status = r; add("system", "Settings saved.") }
+                                        });
+                                    }
+                                }
+                                PC.Button {
+                                    text: "Remove NVIDIA key"
+                                    visible: (root.status.cloud_brains || []).indexOf("NVIDIA") >= 0
+                                    onClicked: api("POST", "/settings", { nvidia_key: "" }, function(r) { if (!r.error) root.status = r })
+                                }
+                                PC.Button {
+                                    text: "Remove OpenRouter key"
+                                    visible: (root.status.cloud_brains || []).indexOf("OpenRouter") >= 0
+                                    onClicked: api("POST", "/settings", { openrouter_key: "" }, function(r) { if (!r.error) root.status = r })
+                                }
+                            }
+                        }
+                    }
+
+                    // skills
+                    ColumnLayout {
+                        spacing: Kirigami.Units.smallSpacing
+                        PC.Label {
+                            Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
+                            text: root.skills.length === 0
+                                ? "No skills yet. After Remy does something for you, say “save that as a skill”. Or paste a GitHub link and say “install this skill”."
+                                : "Saved how-tos Remy reuses. Say “save that as a skill”, “learn this from <link>”, or correct him while he uses one."
+                        }
+                        PC.ScrollView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            ListView {
+                                model: root.skills
+                                spacing: Kirigami.Units.smallSpacing
+                                delegate: RowLayout {
+                                    width: ListView.view.width
+                                    PC.CheckBox {
+                                        checked: modelData.enabled
+                                        onToggled: api("POST", "/skills/toggle", { name: modelData.name, on: checked }, function(r) { root.skills = r.skills || [] })
+                                    }
+                                    PC.Label {
+                                        Layout.fillWidth: true; wrapMode: Text.Wrap
+                                        textFormat: Text.StyledText
+                                        text: "<b>" + modelData.name + "</b>" + (modelData.origin === "built-in" ? " <i>(comes with Plug OS)</i>" : "")
+                                              + "<br>" + modelData.description
+                                    }
+                                    PC.ToolButton {
+                                        icon.name: modelData.origin === "built-in" ? "visibility" : "edit-delete"
+                                        visible: modelData.origin !== "built-in"
+                                        onClicked: api("POST", "/skills/delete", { name: modelData.name }, function(r) { root.skills = r.skills || [] })
+                                        PC.ToolTip.text: "Delete this skill"; PC.ToolTip.visible: hovered
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // automations
+                    ColumnLayout {
+                        spacing: Kirigami.Units.smallSpacing
+                        PC.Label {
+                            visible: root.automations.length === 0
+                            Layout.fillWidth: true; wrapMode: Text.Wrap; opacity: 0.8
+                            text: "None yet. Ask Remy, e.g. “every weekday at 9 open Plug Office” or “remind me in 20 minutes to stretch”."
+                        }
+                        PC.ScrollView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            ListView {
+                                model: root.automations
+                                spacing: Kirigami.Units.smallSpacing
+                                delegate: RowLayout {
+                                    width: ListView.view.width
+                                    PC.CheckBox {
+                                        checked: modelData.enabled
+                                        onToggled: api("POST", "/automations/toggle", { id: modelData.id }, function(r) { root.automations = r.automations || [] })
+                                    }
+                                    PC.Label {
+                                        Layout.fillWidth: true; wrapMode: Text.Wrap
+                                        text: "<b>" + modelData.name + "</b> — " + JSON.stringify(modelData.schedule).replace(/[{}"]/g, "").replace(/,/g, ", ")
+                                        textFormat: Text.StyledText
+                                    }
+                                    PC.ToolButton {
+                                        icon.name: "edit-delete"
+                                        onClicked: api("POST", "/automations/delete", { id: modelData.id }, function() { loadAutomations() })
+                                    }
+                                }
                             }
                         }
                     }

@@ -84,3 +84,12 @@
 - Tested end to end with a fake engine (token, blocked paths, streaming, Remy tool call on GPU). Not yet on a real GPU.
 - Also: free NVIDIA cloud brain tried before OpenRouter, with fallback.
 - Next: games streaming (Sunshine/Moonlight) on the same "connect a GPU" idea.
+
+## 2026-12-15 — Remy skills
+- /usr/lib/remy/skills.py: SKILL.md folders (same format as Claude skills) in ~/.local/share/remy/skills
+  (+ built-in /usr/share/remy/skills: start-my-workday, focus-mode).
+- Tools: list/use/read_skill_file (free); create/update/delete/install_skill (Allow card); fetch_url (read pages).
+- Remy offers to save multi-step tasks, updates a skill when corrected (old version kept in .history),
+  installs from a GitHub folder or a SKILL.md link (files saved non-executable; scripts still go through run_command).
+- Panel settings now tabs: Brains | Skills | Automations.
+- Tested with a scripted brain: save, use, correct→update, install from GitHub, turn off, decline, path escape blocked.
