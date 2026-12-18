@@ -41,7 +41,7 @@ jobs:
           done
           flatpak build-update-repo --gpg-sign="$KEYID" --generate-static-deltas --prune \
             --title="Plug Apps" --default-branch=stable site/repo
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 20 }
       - name: Build NerdTV web app
         run: |
