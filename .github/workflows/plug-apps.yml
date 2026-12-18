@@ -21,7 +21,7 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Import signing key
         env: { PLUG_APPS_GPG_KEY: "${{ secrets.PLUG_APPS_GPG_KEY }}" }
         run: |
